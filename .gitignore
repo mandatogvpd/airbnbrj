@@ -42,5 +42,5 @@ Thumbs.db
 ~$*
 
 # Bases brutas e banco local do pipeline (ficam fora do repositório)
-data/
+/data/
 *.duckdb

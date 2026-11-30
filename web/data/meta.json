@@ -1,0 +1,428 @@
+{
+ "gerado_em": "2026-11-30",
+ "periodo_principal": "2026-09",
+ "periodos": [
+  {
+   "id": "2026-09",
+   "arquivo_pontos": "pontos_2026-09.json",
+   "ultima_review": "2026-09-29"
+  }
+ ],
+ "qualidade": [
+  {
+   "base": "Censo 2022/2010 por bairro (Data.Rio)",
+   "linhas": 165,
+   "colunas": [
+    {
+     "nome": "nome",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 165
+    },
+    {
+     "nome": "codbairro",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 165
+    },
+    {
+     "nome": "regiao_adm",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 33
+    },
+    {
+     "nome": "codra",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 33
+    },
+    {
+     "nome": "area_plane",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 5
+    },
+    {
+     "nome": "Total_de_pessoas_2010",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 163
+    },
+    {
+     "nome": "Total_de_pessoas_2022",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 164
+    },
+    {
+     "nome": "diferenca_de_pessoas",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 164
+    },
+    {
+     "nome": "Total_de_domicilios_2022",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 165
+    },
+    {
+     "nome": "Total_DP_2022",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 164
+    },
+    {
+     "nome": "Total_DC",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 34
+    },
+    {
+     "nome": "Total_DP_Ocup_2010",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 165
+    },
+    {
+     "nome": "Total_DP_Ocup_2022",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 165
+    },
+    {
+     "nome": "diferenca_de_DP",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 162
+    },
+    {
+     "nome": "Shape_Length",
+     "tipo": "float64",
+     "ausentes": 0,
+     "distintos": 165
+    },
+    {
+     "nome": "Shape_Area",
+     "tipo": "float64",
+     "ausentes": 0,
+     "distintos": 165
+    },
+    {
+     "nome": "OBJECTID_1",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 165
+    }
+   ],
+   "chave": [
+    "codbairro"
+   ],
+   "duplicados_chave": 0
+  },
+  {
+   "base": "IPTU residencial por logradouro (exercício 2026)",
+   "linhas": 25136,
+   "colunas": [
+    {
+     "nome": "objectid",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 25136
+    },
+    {
+     "nome": "cl",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 15276
+    },
+    {
+     "nome": "nome_completo",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 14884
+    },
+    {
+     "nome": "area_plane",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 5
+    },
+    {
+     "nome": "cod_rp",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 16
+    },
+    {
+     "nome": "rp",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 16
+    },
+    {
+     "nome": "codra",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 33
+    },
+    {
+     "nome": "regiao_adm",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 33
+    },
+    {
+     "nome": "cb_imovel",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 162
+    },
+    {
+     "nome": "nome",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 162
+    },
+    {
+     "nome": "tributacao",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 1
+    },
+    {
+     "nome": "tipologia",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 11
+    },
+    {
+     "nome": "tot_imoveis",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 886
+    },
+    {
+     "nome": "areaconst_res",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 9996
+    },
+    {
+     "nome": "exercicio",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 1
+    }
+   ],
+   "chave": [
+    "cl",
+    "cb_imovel",
+    "tipologia"
+   ],
+   "duplicados_chave": 0
+  },
+  {
+   "base": "Inside Airbnb listings 2026-09",
+   "linhas": 48247,
+   "colunas": [
+    {
+     "nome": "id",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 48247
+    },
+    {
+     "nome": "name",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 46229
+    },
+    {
+     "nome": "host_id",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 26869
+    },
+    {
+     "nome": "host_profile_id",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 26869
+    },
+    {
+     "nome": "host_name",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 10519
+    },
+    {
+     "nome": "neighbourhood_group",
+     "tipo": "float64",
+     "ausentes": 48247,
+     "distintos": 0
+    },
+    {
+     "nome": "neighbourhood",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 156
+    },
+    {
+     "nome": "latitude",
+     "tipo": "float64",
+     "ausentes": 0,
+     "distintos": 23268
+    },
+    {
+     "nome": "longitude",
+     "tipo": "float64",
+     "ausentes": 0,
+     "distintos": 24838
+    },
+    {
+     "nome": "room_type",
+     "tipo": "str",
+     "ausentes": 0,
+     "distintos": 4
+    },
+    {
+     "nome": "price",
+     "tipo": "float64",
+     "ausentes": 4100,
+     "distintos": 3351
+    },
+    {
+     "nome": "minimum_nights",
+     "tipo": "float64",
+     "ausentes": 281,
+     "distintos": 70
+    },
+    {
+     "nome": "number_of_reviews",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 457
+    },
+    {
+     "nome": "last_review",
+     "tipo": "str",
+     "ausentes": 9058,
+     "distintos": 1486
+    },
+    {
+     "nome": "reviews_per_month",
+     "tipo": "float64",
+     "ausentes": 9058,
+     "distintos": 841
+    },
+    {
+     "nome": "calculated_host_listings_count",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 75
+    },
+    {
+     "nome": "availability_365",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 366
+    },
+    {
+     "nome": "number_of_reviews_ltm",
+     "tipo": "int64",
+     "ausentes": 0,
+     "distintos": 129
+    },
+    {
+     "nome": "license",
+     "tipo": "float64",
+     "ausentes": 48247,
+     "distintos": 0
+    }
+   ],
+   "chave": [
+    "id"
+   ],
+   "duplicados_chave": 0
+  }
+ ],
+ "conferencia_geo": {
+  "max_dif_area_pct": 0.06,
+  "por_periodo": [
+   {
+    "periodo": "2026-09",
+    "n": 48247,
+    "concord": 0.9445146848508715,
+    "por_proximidade": 0,
+    "fora": 0
+   }
+  ],
+  "barra_olimpica_neighbourhood_ia": [
+   {
+    "neighbourhood": "Jacarepaguá",
+    "n": 1236
+   },
+   {
+    "neighbourhood": "Camorim",
+    "n": 721
+   },
+   {
+    "neighbourhood": "Barra da Tijuca",
+    "n": 128
+   }
+  ]
+ },
+ "iptu_tipologias": [
+  {
+   "tipologia": "APARTAMENTO",
+   "n": 1025563.0
+  },
+  {
+   "tipologia": "CASA",
+   "n": 569067.0
+  },
+  {
+   "tipologia": "APART-HOTEL",
+   "n": 9212.0
+  },
+  {
+   "tipologia": "SALA",
+   "n": 3791.0
+  },
+  {
+   "tipologia": "ESPECIAL",
+   "n": 1041.0
+  },
+  {
+   "tipologia": "VAGA DE GARAGEM",
+   "n": 866.0
+  },
+  {
+   "tipologia": "CONSTR SEC",
+   "n": 156.0
+  },
+  {
+   "tipologia": "LOJA",
+   "n": 154.0
+  },
+  {
+   "tipologia": "SOBRELOJA",
+   "n": 72.0
+  },
+  {
+   "tipologia": "GALPAO",
+   "n": 14.0
+  },
+  {
+   "tipologia": "QUADRA ESPORTES",
+   "n": 5.0
+  }
+ ],
+ "bairros_sem_iptu": [
+  "Cidade Universitária",
+  "Gericinó",
+  "Campo dos Afonsos"
+ ]
+}
