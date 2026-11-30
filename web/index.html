@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8">
+<title>Airbnb e Estoque Habitacional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: painel de inteligência territorial do gabinete, tom de nota técnica
+   IDEA uma prancha cartográfica do IPP: o mapa de bairros é a peça central, os números são a legenda dela
+   PICTURE mapa dos 165 bairros, pontos/calor/coropleto, com seleção e comparação
+   COLOUR brandbook Pedro Duarte: azul-escuro #0D3567, azul-médio #0B4F92, azul-claro #02B2EA, ciano #08E0E9, cinzas
+   TYPE Comfortaa (fonte única do brandbook) 700/400/300
+   LAYOUT cabeçalho azul com título centrado; 5 números; mapa largo + coluna de legenda/seleção; análises em abas; metodologia */
+:root{color-scheme:light dark;
+--bg:light-dark(#F0F2F5,#071426);--surface:light-dark(#FFFFFF,#0C1F38);--surface2:light-dark(#E8EEF6,#10284A);
+--line:light-dark(#D0D8E4,#1F3B60);--ink:light-dark(#2C2C2C,#E8EEF6);--strong:light-dark(#0D3567,#FFFFFF);
+--h2:light-dark(#0B4F92,#8FD0EE);--muted:light-dark(#5F7084,#93A6BC);--accent:light-dark(#0B4F92,#02B2EA);
+--sea:light-dark(#DCE8F3,#050F1D);--hero:light-dark(#FFFFFF,#0C1F38);--spring:linear(0, 0.0603, 0.2033, 0.3821, 0.5633, 0.7258, 0.8584, 0.9574, 1.0242, 1.0634, 1.0809, 1.0828, 1.0747, 1.0613, 1.046, 1.0313, 1.0186, 1.0085, 1.0012, 0.9965, 0.994, 0.9931, 0.9933, 0.9941, 0.9953, 0.9966, 0.9978, 0.9988, 1);--pressed:light-dark(#0D3567,#02B2EA);--on-pressed:light-dark(#FFFFFF,#04203A);--navy:#0D3567;--navy-ac:light-dark(#0B4F92,#FFFFFF);--sky:#02B2EA;--cyan:#08E0E9;--shadow:0 2px 8px rgba(13,53,103,.08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 Comfortaa,"Trebuchet MS",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.hd{position:relative;overflow:hidden;background:var(--hero);color:var(--ink);border-bottom:1px solid var(--line);padding-top:30px;padding-bottom:36px}
+.logo{line-height:1.15;color:var(--strong);text-decoration:none;flex:none}.logo b{font-weight:700}.logo .l1{font-size:22px}.logo .l2{font-size:9.5px;letter-spacing:.18em;color:var(--sky)}
+.hd h1{font-size:clamp(26px,3.6vw,42px);line-height:1.12;letter-spacing:-.02em;font-weight:700;color:var(--strong);text-align:center;margin:0 auto 12px;max-width:30ch}
+.lede{text-align:center;margin:0 auto;max-width:64ch;color:var(--ink);font-size:15.5px}
+.lede strong{color:var(--strong)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:-6px;padding-top:22px}
+@property --turn{syntax:'<angle>';inherits:true;initial-value:0deg}
+.kpi{--ring:transparent 0%,rgba(2,178,234,0) 4%,#0B4F92 11%,#02B2EA 20%,#08E0E9 29%,rgba(8,224,233,0) 38%,transparent 44%;position:relative;isolation:isolate;overflow:hidden;background:var(--surface);border-radius:10px;padding:16px 16px 14px;box-shadow:var(--shadow),inset 0 0 0 1px var(--line);transition:transform .25s ease,box-shadow .25s ease;animation:turn 7s linear infinite}
+.kpi:nth-child(2){animation-delay:-1.4s}.kpi:nth-child(3){animation-delay:-2.8s}.kpi:nth-child(4){animation-delay:-4.2s}.kpi:nth-child(5){animation-delay:-5.6s}
+.kpis.glow-off .kpi{animation-play-state:paused}
+@keyframes turn{to{--turn:360deg}}
+.kpi::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;padding:2px;background:conic-gradient(from var(--turn),var(--ring));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.kpi>.glow{position:absolute;inset:-18%;z-index:-1;background:conic-gradient(from var(--turn),transparent 0%,rgba(2,178,234,0) 8%,#02B2EA 18%,#08E0E9 28%,rgba(8,224,233,0) 38%,transparent 44%);filter:blur(22px);opacity:var(--spill);-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,transparent 52%,#000 100%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,transparent 52%,#000 100%);pointer-events:none;transition:opacity .4s}
+.kpi{--spill:light-dark(.22,.5)}
+.kpi:hover{--spill:light-dark(.5,.8);transform:translateY(-2px);box-shadow:0 6px 16px rgba(13,53,103,.12),inset 0 0 0 1px var(--line)}
+.st-pre{visibility:hidden}
+.st-run{overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
+.st-w{display:inline-block;white-space:nowrap}
+.st-c,.st-w{will-change:transform,opacity}
+.st-c{display:inline-block}
+.kpi .lb{font-size:12.5px;color:var(--muted);min-height:2.6em;line-height:1.3}
+.kpi .v{font-size:clamp(24px,2.3vw,32px);font-weight:700;color:var(--strong);line-height:1.1;margin:6px 0 6px;white-space:nowrap}
+.kpi .s{font-size:13px;color:var(--ink);line-height:1.35}.kpi .s b{color:var(--strong)}
+.kpi .n{font-size:11.5px;color:var(--muted);margin-top:4px;font-weight:300}
+.scope{font-size:13px;color:var(--muted);margin:10px 0 0}.scope b{color:var(--strong)}
+.filters{margin-top:18px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end}
+.fg{display:flex;flex-direction:column;gap:5px}.fg>span{font-size:12px;color:var(--muted);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.chip[aria-pressed=true]{background:var(--pressed);border-color:var(--pressed);color:var(--on-pressed)}
+select,input[type=search]{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;font-size:14px;min-height:34px}
+input[type=search]{width:220px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:34px;transition:background .2s,transform .1s}
+.btn:hover{background:var(--surface2)}.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.btn.pri:hover{background:#0B4F92}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.chip:focus-visible,.tab:focus-visible,.rk-row:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+h2{font-size:clamp(22px,2.2vw,26px);color:var(--h2);margin:0;letter-spacing:-.01em;line-height:1.2}
+h3{font-size:17px;color:var(--strong);margin:0 0 6px;line-height:1.3}
+.sec{margin-top:34px}
+.sec-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sec-hd p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:70ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+/* abas com indicador deslizante */
+.tabs{position:relative;display:flex;gap:4px;padding:4px;background:var(--surface2);border-radius:10px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;position:relative;z-index:1;border:0;background:none;padding:9px 14px;border-radius:7px;font-size:14px;cursor:pointer;white-space:nowrap;color:var(--ink);transition:color .25s}
+.tab[aria-selected=true]{color:var(--on-pressed);font-weight:700}
+.tabs .ind{position:absolute;z-index:0;top:4px;bottom:4px;left:0;border-radius:7px;background:var(--pressed);transition:transform .6s var(--spring),width .6s var(--spring)}
+.tabs .hov{position:absolute;z-index:0;top:4px;bottom:4px;left:0;border-radius:7px;background:color-mix(in srgb,var(--sky) 15%,transparent);opacity:0;transition:transform .5s var(--spring),width .5s var(--spring),opacity .2s}
+.tabs .hov.on{opacity:1}
+.tabs.sm .tab{padding:5px 11px;font-size:13px}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:0}
+.maptools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
+.mapbox{position:relative;background:var(--sea);border-bottom-left-radius:10px;overflow:hidden;touch-action:none}
+.mapbox svg,.mapbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.mapbox canvas,#svgBase{pointer-events:none}
+.bz{cursor:pointer}
+.zoomctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px;z-index:3}
+.zoomctl .btn{width:34px;height:34px;justify-content:center;padding:0;font-size:17px;box-shadow:var(--shadow)}
+.pill{position:absolute;left:12px;top:12px;z-index:3;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;box-shadow:var(--shadow);display:flex;gap:8px;align-items:center}
+.spin{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--sky);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.aside{border-left:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:16px}
+.aside h4{margin:0 0 8px;font-size:13.5px;color:var(--strong)}
+.lg-row{display:flex;align-items:center;gap:8px;font-size:12.5px;line-height:1.25;padding:2px 0}
+.sw{width:22px;height:13px;border-radius:3px;flex:none;border:1px solid rgba(13,53,103,.12)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.lg-ref{font-size:12.5px;color:var(--muted);margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.heatbar{height:12px;border-radius:3px;margin:4px 0}
+.selbox .hint{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.selchips{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.selchip{display:flex;align-items:center;gap:8px;font-size:13px;background:var(--surface2);border-radius:8px;padding:6px 8px;animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
+.selchip span{flex:1}.selchip .dot{flex:none}.selchip button{border:0;background:none;cursor:pointer;font-size:15px;color:var(--muted);padding:0 4px}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(4px)}to{opacity:1;transform:none}}
+.tip{position:absolute;z-index:5;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(13,53,103,.18);padding:12px 14px;width:290px;font-size:12.5px;opacity:0;transition:opacity .12s}
+.tip{transform:scale(.95);filter:blur(3px);transform-origin:top left;transition:opacity .15s,transform .4s var(--spring),filter .25s}
+.tip.on{opacity:1;transform:none;filter:none}
+.tip .tn{font-weight:700;font-size:15px;color:var(--strong);line-height:1.2}
+.tip .tz{color:var(--muted);font-size:11.5px;margin-bottom:6px}
+.tip .cat{font-weight:700;color:var(--h2);font-size:11.5px;margin:8px 0 2px;border-top:1px solid var(--line);padding-top:6px}
+.tip .r{display:flex;justify-content:space-between;gap:10px;line-height:1.45}.tip .r b{color:var(--strong);white-space:nowrap}
+.tip .r small{color:var(--muted);font-size:11px;margin-left:4px}
+.tip .ft{color:var(--muted);font-size:11px;margin-top:8px}
+/* comparador */
+.cmp-cards{display:grid;gap:14px}
+.ccard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:var(--shadow);animation:rise .7s var(--spring) both}
+@keyframes rise0{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.ccard .cn{display:flex;align-items:center;gap:8px}.ccard .cn h3{margin:0;font-size:18px}
+.ccard .cz{font-size:12px;color:var(--muted);margin:2px 0 10px}
+.crow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.crow .k{color:var(--muted);font-size:12.5px}.crow .val{text-align:right;white-space:nowrap}
+.crow .val b{color:var(--strong)}.crow .val small{display:block;font-size:11px;color:var(--muted)}
+.bdg{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:999px;margin-left:5px;vertical-align:1px;font-weight:700}
+.bdg.hi{background:var(--pressed);color:var(--on-pressed)}.bdg.lo{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.crow.hl{background:var(--surface2);margin:0 -8px;padding:6px 8px;border-radius:6px}
+.cmp-bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.bars{padding:14px}.bars h3{font-size:14px;margin-bottom:10px}
+.br{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12.5px;margin:5px 0}
+.br .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br .tr{height:12px;background:var(--surface2);border-radius:0 4px 4px 0;position:relative}
+.br .fl{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;transition:width .6s cubic-bezier(.2,.9,.3,1)}
+.br .vl{white-space:nowrap;font-weight:700;color:var(--strong);font-size:12.5px}
+.br .avg{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1.5px dashed var(--muted)}
+/* rankings */
+.rk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rk{padding:14px 16px}
+.rk-hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}
+.rk-hd p{margin:0;font-size:12.5px;color:var(--muted)}
+.rk-row{display:grid;grid-template-columns:1.6em minmax(0,9em) minmax(0,1fr) 10.5em;gap:8px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:4px 4px;border-radius:6px;cursor:pointer;font-size:13px;opacity:0;transform:translate3d(0,12px,0) scale(.8);transition:opacity .25s,transform .55s var(--spring),background .2s}
+.rk-row.in{opacity:1;transform:none}
+.rk-row:hover{background:var(--surface2)}
+.rk-row.sel{background:color-mix(in srgb,var(--cyan) 18%,transparent)}
+.rk-row .i{color:var(--muted);font-size:12px;text-align:right}
+.rk-row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-row .tr{height:10px;background:var(--surface2);border-radius:0 4px 4px 0;position:relative;overflow:hidden}
+.rk-row .fl{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:0 4px 4px 0;transform-origin:left;transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.9,.3,1) .12s}
+.rk-row.in .fl{transform:scaleX(1)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rk-row .vl{white-space:nowrap;font-weight:700;color:var(--strong);text-align:right}
+.rk-row .vl small{font-weight:400;color:var(--muted);margin-left:4px}
+.ctrl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:13.5px}
+.ctrl label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.ctrl input[type=checkbox]{width:17px;height:17px;accent-color:#0B4F92}
+.fig{position:relative;height:clamp(360px,48vw,520px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font-family:Comfortaa,sans-serif;font-size:12px;fill:var(--muted)}
+.fig .lab{fill:var(--strong);font-weight:700;paint-order:stroke;stroke:var(--surface);stroke-width:4px}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{position:sticky;top:0;background:var(--navy);color:#fff;font-weight:700;padding:9px 10px;text-align:right;white-space:nowrap;cursor:pointer;user-select:none}
+th:first-child,td:first-child{text-align:left}
+th[aria-sort]::after{content:" ↓";color:var(--cyan)}th[aria-sort=ascending]::after{content:" ↑"}
+td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tbody tr:nth-child(even){background:var(--surface2)}
+tbody tr{cursor:pointer}tbody tr:hover{background:color-mix(in srgb,var(--sky) 14%,transparent)}
+tbody tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--cyan);font-weight:700}
+td.pos{color:var(--strong);font-weight:700}td.neg{color:var(--muted)}
+.met{display:flex;flex-direction:column;gap:10px}
+.met .panel{padding:0;font-size:14px;overflow:hidden}
+.met p,.met li{margin:0 0 8px;line-height:1.6}.met ul{padding-left:18px;margin:0}
+.met code{font-size:12.5px;background:var(--surface2);padding:1px 5px;border-radius:4px}
+.formula{background:var(--surface2);border-left:4px solid var(--sky);padding:8px 12px;border-radius:0 8px 8px 0;margin:6px 0 10px;font-size:13.5px}
+.met table{font-size:12.5px}.met th{position:static;cursor:default}.met td,.met th{white-space:normal;text-align:left;vertical-align:top}.met td:nth-child(n+2){min-width:9em}
+.wide{grid-column:1/-1}
+.callout{background:var(--surface2);border-left:4px solid var(--sky);padding:12px 16px;border-radius:0 8px 8px 0;font-size:14px;margin-top:14px}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:14px}
+.skel{background:linear-gradient(90deg,var(--surface2),var(--surface),var(--surface2));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:6px;color:transparent!important}
+@keyframes sh{to{background-position:-200% 0}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#0D3567;color:#fff;padding:10px 16px;border-radius:8px;font-size:13.5px;opacity:0;transition:.25s;z-index:20;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{margin-top:44px;border-top:2px solid var(--sky);padding-block:14px calc(14px + env(safe-area-inset-bottom,0px))}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+footer .logo .l1{font-size:17px;color:var(--strong)}footer .logo .l2{color:var(--sky);font-size:8px}
+footer small{color:var(--muted);font-size:12px}
+
+/* ---- componentes (React Bits / Animate UI, portados) ---- */
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.hd>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hd .wrap{position:relative;z-index:1}
+.bw{display:inline-block;animation:blurIn .95s cubic-bezier(.2,.9,.3,1) both}
+@keyframes blurIn{0%{filter:blur(10px);opacity:0;transform:translateY(-26px)}55%{filter:blur(4px);opacity:.6;transform:translateY(4px)}100%{filter:blur(0);opacity:1;transform:none}}
+.tb{position:sticky;top:0;z-index:15;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:color-mix(in srgb,var(--hero) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:3px solid var(--cyan)}
+.tb-in{position:relative;display:flex;align-items:center;gap:24px;min-height:66px}
+.tb-prog{position:absolute;left:0;right:0;bottom:-3px;height:3px;background:var(--navy-ac);transform-origin:left;transform:scaleX(0)}
+.nmv{position:relative;margin-left:auto;align-self:stretch;display:flex;overflow:hidden}
+.nm-list{position:relative;isolation:isolate;display:flex;list-style:none;margin:0;padding:0}
+.nm-t{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:6.4rem;height:100%;padding:6px 4px 12px;color:var(--muted);text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border-radius:10px;transition:color .3s}
+.nm-t svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .5s,transform .5s var(--spring)}
+.nm-t span{transition:transform .5s var(--spring)}
+.nm-t:hover,.nm-t.on,.nm-t[aria-expanded=true]{color:var(--strong)}
+.nm-t:hover svg,.nm-t.on svg,.nm-t[aria-expanded=true] svg{stroke:var(--sky)}
+.nm-t:hover svg{transform:translateY(-2px)}
+.nm-t:focus-visible{outline:2px solid var(--sky);outline-offset:-4px}
+.nm-hl{position:absolute;z-index:0;top:7px;bottom:13px;left:0;border-radius:10px;background:var(--surface2);opacity:0;transition:opacity .2s ease}
+.nm-hl.on{opacity:1}
+.nm-ruler{position:absolute;left:0;right:0;bottom:0;height:9px;pointer-events:none}
+.nm-mark{position:absolute;left:-1px;bottom:0;width:2px;height:9px;border-radius:1px;background:var(--accent);box-shadow:0 0 14px 2px light-dark(rgba(2,178,234,.35),rgba(8,224,233,.45))}
+.nm-mark::before{content:"";position:absolute;bottom:0;left:-1920px;width:3842px;height:4px;background:repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px 48px);z-index:-1}
+.thm{position:relative;flex:none;width:40px;height:40px;margin:0 calc((6.4rem - 40px)/2 - 8px) 6px calc((6.4rem - 40px)/2 - 24px);display:grid;place-items:center;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--strong);cursor:pointer;transition:background .2s,border-color .2s,transform .35s var(--spring)}
+.thm:hover{background:var(--surface2);border-color:var(--sky)}.thm:active{transform:scale(.92)}
+.thm:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.thm svg{grid-area:1/1;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .6s var(--spring),opacity .3s}
+.thm .i-sun{opacity:0;transform:rotate(-90deg) scale(.4)}
+.thm.dk .i-moon{opacity:0;transform:rotate(90deg) scale(.4)}.thm.dk .i-sun{opacity:1;transform:none}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.nm-pop{position:absolute;z-index:20;left:0;top:calc(100% + 11px);overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(13,53,103,.14)}
+.nm-vp{position:absolute;inset:0}
+.nm-c{position:absolute;top:0;left:0;isolation:isolate;display:grid;grid-template-columns:repeat(var(--cols),230px);gap:2px;padding:8px}
+.nm-l{position:relative;z-index:1;display:block;padding:9px 12px;border-radius:8px;text-decoration:none;color:var(--ink)}
+.nm-l b{display:block;font-size:13.5px;color:var(--strong)}
+.nm-l small{display:block;font-size:12px;color:var(--muted);line-height:1.35;margin-top:2px}
+.nm-l:focus-visible{outline:2px solid var(--sky);outline-offset:-2px}
+.nm-lhl{position:absolute;z-index:0;top:0;border-radius:8px;background:var(--surface2);opacity:0;transition:opacity .2s ease}
+.nm-lhl.on{opacity:1}
+.sec,#kpis,.met>.panel{scroll-margin-top:84px}
+.sn{display:inline-flex;align-items:baseline}
+.sn .rl{position:relative;display:inline-block;width:1ch;overflow:hidden;line-height:1.15}
+.sn .rl>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform}
+.sn .rl::before{content:"0";visibility:hidden}
+.sn .sp{display:inline-block}
+.shim span{display:inline-block;animation:shimmer 1.4s ease-in-out infinite;color:var(--muted)}
+@keyframes shimmer{0%,100%{color:var(--muted)}45%{color:var(--sky)}}
+.chip{display:inline-flex;align-items:center;transition:background .2s,border-color .2s,color .2s,transform .35s var(--spring)}
+.chip:active{transform:scale(.94)}
+.chip .ck{width:0;height:12px;flex:none;overflow:visible;transition:width .45s var(--spring),margin .45s var(--spring)}
+.chip .ck path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .3s ease .1s}
+.chip[aria-pressed=true] .ck{width:12px;margin-right:6px}
+.chip[aria-pressed=true] .ck path{stroke-dashoffset:0}
+.swi{display:inline-flex;align-items:center;gap:10px;border:0;background:none;cursor:pointer;padding:2px 0;font-size:13.5px;text-align:left;color:var(--ink)}
+.swi-t{position:relative;width:40px;height:22px;border-radius:999px;background:var(--line);transition:background .25s;flex:none}
+.swi-t::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(13,53,103,.3);transition:transform .55s var(--spring),width .3s var(--spring)}
+.swi[aria-checked=true] .swi-t{background:var(--accent)}
+.swi[aria-checked=true] .swi-t::after{transform:translateX(18px)}
+.swi:active .swi-t::after{width:21px}
+.swi[aria-checked=true]:active .swi-t::after{transform:translateX(13px)}
+.swi:focus-visible{outline:2px solid var(--sky);outline-offset:3px;border-radius:999px}
+#spark{z-index:4}
+.fig svg .xh line{stroke:var(--accent);stroke-width:1.2;stroke-dasharray:4 3}
+.fig svg .xh rect{fill:var(--pressed)}
+.fig svg .xh text{fill:var(--on-pressed);font-weight:700;font-size:11.5px}
+.acc-h{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;background:none;cursor:pointer;padding:15px 18px;text-align:left;font-weight:700;font-size:16px;color:var(--strong);transition:background .2s}
+.acc-h:hover{background:var(--surface2)}
+.acc-h:focus-visible{outline:2px solid var(--sky);outline-offset:-2px}
+.acc-h svg{flex:none;color:var(--muted);transition:transform .55s var(--spring)}
+.open>.acc-h svg{transform:rotate(180deg)}
+.acc-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.9,.3,1)}
+.open>.acc-b{grid-template-rows:1fr}
+.acc-b>div{overflow:hidden}
+.acc-in{padding:0 18px 16px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.cmp-bars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}.aside{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mapbox{border-bottom-left-radius:0}.rk-grid,.met{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.thm{width:34px;height:34px;margin:0 0 4px -4px}.logo .l1{font-size:18px}.logo .l2{font-size:7.6px}.tb-in{gap:10px;min-height:56px}.nm-t{width:2.6rem;padding-bottom:10px}.nm-t span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.nm-t svg{width:21px;height:21px}.nm-hl{top:8px;bottom:11px}.nm-c{grid-template-columns:repeat(var(--cols),min(230px,calc((100vw - 52px)/var(--cols))))}.hd{padding-top:22px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .kpi:first-child{grid-column:1/-1}.aside{grid-template-columns:minmax(0,1fr)}.cmp-bars{grid-template-columns:minmax(0,1fr)}input[type=search]{width:100%}.fg{width:100%}.rk-row{grid-template-columns:1.4em minmax(0,8em) minmax(0,1fr) auto}.rk-row .vl small{display:none}.hd-src{text-align:left}.tip{width:250px}table{font-size:12.5px}th,td{padding:6px 6px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<div class="tb" id="tb">
+  <div class="wrap tb-in">
+    <a class="logo" href="#hd" aria-label="pedroduarte, vereador do Rio: voltar ao topo"><div class="l1">pedro<b>duarte</b></div><div class="l2">VEREADOR DO RIO</div></a>
+    <nav class="nmv" aria-label="Seções do painel"><span class="nm-hl" aria-hidden="true"></span><ul class="nm-list"><li><a class="nm-t" href="#kpis" data-s="kpis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg><span>Números</span></a></li><li><a class="nm-t" href="#mapa" data-s="mapa" data-menu="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4zM8 2v16M16 6v16"/></svg><span>Mapa</span></a></li><li><a class="nm-t" href="#comparador" data-s="comparador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7m0-18H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7m0-18v18"/></svg><span>Comparador</span></a></li><li><a class="nm-t" href="#analises" data-s="analises" data-menu="analises"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span>Análises</span></a></li><li><a class="nm-t" href="#metodologia" data-s="metodologia" data-menu="metodologia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Metodologia</span></a></li></ul><span class="nm-ruler" aria-hidden="true"><span class="nm-mark"></span></span></nav>
+    <button class="thm" id="thm" type="button" aria-label="Ativar tema escuro"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg></button>
+    <div class="nm-pop" id="nmPop" role="region" hidden><div class="nm-vp"></div></div>
+  </div>
+  <span class="tb-prog" aria-hidden="true"></span>
+</div>
+<header class="hd" id="hd">
+  <canvas id="dots" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h1>Airbnb e o estoque habitacional do Rio de Janeiro em Números</h1>
+    <p class="lede" id="lede">Carregando os dados…</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="kpis" id="kpis" aria-label="Grandes números">
+    <article class="kpi ac"><div class="lb">Anúncios de unidades inteiras · set/2026</div><div class="v skel" data-k="an_inteira">00.000</div><div class="s" id="k1s">&nbsp;</div></article>
+    <article class="kpi"><div class="lb">Domicílios totais · Censo IBGE 2022</div><div class="v skel" data-k="dom_total">0.000.000</div><div class="s" id="k2s">&nbsp;</div></article>
+    <article class="kpi ac"><div class="lb">Anúncios inteiros sobre domicílios IBGE</div><div class="v skel" data-k="pi">0,00%</div><div class="s" id="k3s">&nbsp;</div></article>
+    <article class="kpi"><div class="lb">Domicílios particulares ocupados · 2022</div><div class="v skel" data-k="dp_ocup">0.000.000</div><div class="s" id="k4s">&nbsp;</div></article>
+    <article class="kpi"><div class="lb">Domicílios particulares não ocupados · 2022</div><div class="v skel" data-k="dp_nao_ocup">000.000</div><div class="s" id="k5s">&nbsp;</div><div class="n">Variação vs 2010 não calculável: a base não traz o total de domicílios de 2010.</div></article>
+  </section>
+  <p class="scope" id="scope">Escopo: <b>município do Rio de Janeiro</b></p>
+
+  <section class="filters" aria-label="Filtros">
+    <label class="fg"><span>Período</span><select id="fPer"></select></label>
+    <div class="fg"><span>Tipo de acomodação</span><div class="chips" id="fTipo"></div></div>
+    <label class="fg"><span>Zona (Área de Planejamento)</span><select id="fAP"><option value="0">Toda a cidade</option></select></label>
+    <label class="fg"><span>Bairro</span><input type="search" id="fB" list="dlB" placeholder="Buscar bairro…" autocomplete="off"></label>
+    <datalist id="dlB"></datalist>
+    <button class="btn" id="fReset" type="button">↺ Limpar filtros</button>
+  </section>
+
+  <section class="sec" id="mapa">
+    <div class="sec-hd"><div><h2 id="mapTitle">Onde estão os anúncios</h2><p id="mapSub">Cada ponto é um anúncio ativo em setembro de 2026.</p></div></div>
+    <div class="panel">
+      <div class="maptools">
+        <div class="tabs" id="tabMode" role="tablist" aria-label="Visualização do mapa"></div>
+        <div class="tabs sm" id="tabSub" role="tablist" aria-label="Camada"></div>
+      </div>
+      <div class="mapgrid">
+        <div class="mapbox" id="mapbox">
+          <svg id="svgBase" aria-hidden="true"><g id="gBase"></g></svg>
+          <canvas id="cv"></canvas>
+          <svg id="svgTop" role="img" aria-label="Mapa dos bairros do Rio de Janeiro"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--surface2)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--muted)" stroke-width="1.4" opacity=".5"/></pattern></defs><g id="gTop"></g><g id="gLab"></g></svg>
+          <div class="pill" id="pill"><span class="spin"></span><span>Carregando mapa…</span></div>
+          <div class="zoomctl"><button class="btn" id="zIn" type="button" aria-label="Aproximar">+</button><button class="btn" id="zOut" type="button" aria-label="Afastar">−</button><button class="btn" id="zReset" type="button" aria-label="Restaurar visualização" title="Restaurar visualização">⟲</button></div>
+          <div class="tip" id="tip" role="tooltip"></div>
+          <canvas id="spark" aria-hidden="true"></canvas>
+        </div>
+        <aside class="aside">
+          <div><h4 id="lgTitle">Legenda</h4><div id="legend"></div></div>
+          <div class="selbox">
+            <h4>Comparar bairros</h4>
+            <p class="hint" id="selHint">Clique em até 4 bairros no mapa, nos rankings ou na tabela.</p>
+            <div class="selchips" id="selChips"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="bCmp" type="button" disabled>Comparar bairros</button><button class="btn" id="bClr" type="button" hidden>Limpar</button></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="comparador" hidden>
+    <div class="sec-hd"><div><h2>Comparação de bairros</h2><p>Destaque automático do maior e do menor valor de cada indicador entre os bairros escolhidos. Diferenças em pontos percentuais (p.p.) contra a média municipal.</p></div>
+      <div style="display:flex;gap:8px"><button class="btn exp" data-exp="cmp" type="button">⤓ Exportar CSV</button><button class="btn" id="bCmpClose" type="button">Fechar</button></div></div>
+    <div class="cmp-cards" id="cmpCards"></div>
+    <div class="cmp-bars" id="cmpBars"></div>
+  </section>
+
+  <section class="sec" id="analises">
+    <div class="sec-hd"><div><h2>Análises complementares</h2><p id="anSub">Rankings, relação entre indicadores e tabela completa por bairro. Respeitam o filtro de zona.</p></div>
+      <div class="tabs" id="tabAn" role="tablist" aria-label="Análises"></div></div>
+    <div id="pRank">
+      <div class="ctrl"><button type="button" class="swi" role="switch" id="minDom" aria-checked="true"><span class="swi-t"></span><span>Somente bairros com 1.000 domicílios ou mais nos rankings percentuais</span></button><button class="btn exp" data-exp="rank" type="button">⤓ Exportar rankings</button></div>
+      <div class="rk-grid" id="rkGrid"></div>
+    </div>
+    <div id="pDisp" hidden>
+      <div class="panel" style="padding:16px">
+        <div class="rk-hd"><div><h3 id="scTitle">Anúncios inteiros e domicílios não ocupados</h3><p id="scSub"></p></div></div>
+        <div class="fig" id="scFig"><svg id="scSvg"></svg><div class="tip" id="scTip"></div></div>
+        <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">Eixo horizontal em escala logarítmica simétrica (inclui zero). Tamanho do círculo proporcional ao total de domicílios. Linhas tracejadas: média municipal. Clique num bairro para selecioná-lo.</p>
+      </div>
+    </div>
+    <div id="pTab" hidden>
+      <div class="ctrl"><input type="search" id="tQ" placeholder="Filtrar bairro…" aria-label="Filtrar bairro na tabela"><span id="tCount" style="color:var(--muted)"></span><button class="btn exp" data-exp="tab" type="button">⤓ Exportar dados por bairro</button></div>
+      <div class="panel scroll" style="max-height:560px"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="sec" id="metodologia">
+    <div class="sec-hd"><div><h2>Metodologia</h2><p>Fontes, datas de referência, tratamentos, fórmulas e limites de cada indicador.</p></div></div>
+    <div class="met" id="met"></div>
+  </section>
+</main>
+
+<footer><div class="wrap"><div class="logo"><div class="l1">pedro<b>duarte</b></div><div class="l2">VEREADOR DO RIO</div></div><small>Câmara Municipal do Rio de Janeiro · PSD · Novembro de 2026</small></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="ui-kit.js"></script>
+<script>
+{
+/* ------------------------------------------------------------ utilidades */
+const LOC = d3.formatLocale({decimal: ',', thousands: '.', grouping: [3], currency: ['R$ ', '']});
+const fInt = v => v == null || !isFinite(v) ? '—' : LOC.format(',d')(Math.round(v));
+const fDec = (v, d) => LOC.format(`,.${d}f`)(v);
+const pct = v => v == null || !isFinite(v) ? '—' : fDec(v, Math.abs(v) >= 10 ? 1 : 2) + '%';
+const ppt = v => v == null || !isFinite(v) ? '—' : (v > 0.005 ? '+' : v < -0.005 ? '−' : '±') + fDec(Math.abs(v), 2) + ' p.p.';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const toastEl = $('toast'); let toastT;
+const toast = m => { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 2600); };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+
+/* cache de requisições: cada arquivo é buscado uma única vez */
+const cache = new Map();
+const load = u => { if (!cache.has(u)) cache.set(u, fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); })); return cache.get(u); };
+
+/* ------------------------------------------------------------ paletas (brandbook) */
+const PAL = () => isDark() ? {
+  seq: ['#132B4A', '#17406F', '#0B4F92', '#1585C4', '#02B2EA', '#08E0E9', '#B8F6F8'],
+  below: ['#25374D', '#3A4E66', '#5A6F88'], neutral: '#1C3352', above: ['#1585C4', '#02B2EA', '#08E0E9', '#B8F6F8'],
+  land: '#11233B', border: '#2B4567', hover: '#FFFFFF', sel: '#08E0E9', ent: '#08E0E9', oth: '#5B8FD6',
+  heat: ['rgba(11,79,146,0)', '#0B4F92', '#02B2EA', '#08E0E9', '#E6FDFE']
+} : {
+  seq: ['#E8EEF6', '#C4E3F3', '#8FD0EE', '#3FB0E0', '#1585C4', '#0B4F92', '#0D3567'],
+  below: ['#D6DEE7', '#AEBBC9', '#8899AA'], neutral: '#FFFFFF', above: ['#8FD0EE', '#1585C4', '#0B4F92', '#0D3567'],
+  land: '#F7F9FB', border: '#B4C2D3', hover: '#0D3567', sel: '#02B2EA', ent: '#0B4F92', oth: '#0098C9',
+  heat: ['rgba(2,178,234,0)', '#8FD0EE', '#02B2EA', '#0B4F92', '#0D3567']
+};
+
+/* ------------------------------------------------------------ estado */
+const TIPOS = [['Unidade inteira', 'Entire home/apt'], ['Quarto privado', 'Private room'], ['Quarto compartilhado', 'Shared room'], ['Quarto de hotel', 'Hotel room']];
+const MODES = {
+  total: {label: 'Distribuição total', kind: 'pts', title: 'Onde estão os anúncios', sub: 'Cada ponto é um anúncio ativo em setembro de 2026, colorido por tipo: unidade inteira ou outros tipos.'},
+  inteiras: {label: 'Unidades inteiras', kind: 'pts', title: 'Onde estão as unidades inteiras', sub: 'Somente anúncios de casa ou apartamento inteiro, o tipo que concorre diretamente com a moradia.'},
+  ibge: {label: 'Inteiras / IBGE', kind: 'ch', pct: 'pi', abs: 'an_inteira', d: 'dpi', title: 'Anúncios inteiros por domicílio do Censo', sub: 'Anúncios de unidades inteiras divididos pelo total de domicílios do bairro no Censo IBGE 2022.',
+    br: {pct: [0.1, 0.25, 0.5, 1, 2.5, 5], abs: [5, 25, 100, 250, 500, 1000], d: [-1, -0.25, 0.25, 1, 5]}, absLabel: 'Anúncios de unidades inteiras'},
+  iptu: {label: 'Inteiras / IPTU', kind: 'ch', pct: 'pp', abs: 'an_inteira', d: 'dpp', title: 'Anúncios inteiros por unidade residencial do IPTU', sub: 'Anúncios de unidades inteiras divididos pelas unidades residenciais (casas e apartamentos) do cadastro IPTU 2026.',
+    br: {pct: [0.25, 0.5, 1, 2.5, 5, 10], abs: [5, 25, 100, 250, 500, 1000], d: [-2, -0.5, 0.5, 2, 10]}, absLabel: 'Anúncios de unidades inteiras'},
+  desoc: {label: 'Domicílios desocupados', kind: 'ch', pct: 'pd', abs: 'dp_nao_ocup', d: 'dpd', title: 'Domicílios particulares não ocupados', sub: 'Domicílios particulares não ocupados (vagos + uso ocasional) sobre o total de domicílios particulares do bairro, Censo 2022.',
+    br: {pct: [12, 14, 16, 18, 21, 25], abs: [500, 1000, 2000, 4000, 8000, 15000], d: [-5, -2, -0.5, 0.5, 2, 5]}, absLabel: 'Domicílios não ocupados'}
+};
+const S = {mode: 'total', layer: 'pontos', valor: 'pct', tipos: new Set([0, 1, 2, 3]), ap: 0, foco: null, sel: [], periodo: null, minDom: true, rankDes: 'pct', sort: {k: 'pi', d: -1}, q: '', an: 'rank'};
+let B = [], byCod = new Map(), RAW, META, AP = {}, REF = {}, FEAT = [], PTS = null;
+const SELCOL = ['#0D3567', '#02B2EA', '#8899AA', '#08E0E9'];
+const selColor = c => SELCOL[S.sel.indexOf(c)] || 'var(--muted)';
+
+/* ------------------------------------------------------------ componentes (ui-kit.js) */
+const tabs = UI.tabs;
+const SN = {};
+const spark = UI.clickSpark($('spark'));
+const SPARKGREY = '#8899AA';
+
+/* ------------------------------------------------------------ derivação dos indicadores */
+function derive() {
+  const an = RAW.anuncios[S.periodo] || {};
+  for (const b of B) {
+    const a = an[b.codbairro] || [0, 0, 0, 0, 0, 0, 0];
+    b.an_total = a[0]; b.an_inteira = a[1]; b.an_quarto = a[2]; b.an_compart = a[3]; b.an_hotel = a[4]; b.an_outros = a[0] - a[1];
+    b.an_tipo = [a[1], a[2], a[3], a[4]].reduce((s, v, i) => s + (S.tipos.has(i) ? v : 0), 0);
+    b.pi = b.dom_total ? b.an_inteira / b.dom_total * 100 : null;
+    b.pp = b.iptu_dom ? b.an_inteira / b.iptu_dom * 100 : null;
+    b.pd = b.dp ? b.dp_nao_ocup / b.dp * 100 : null;
+  }
+  REF = agg(B);
+  for (const b of B) { b.dpi = b.pi == null ? null : b.pi - REF.pi; b.dpp = b.pp == null ? null : b.pp - REF.pp; b.dpd = b.pd == null ? null : b.pd - REF.pd; }
+}
+function agg(list) {
+  const s = k => d3.sum(list, b => b[k] || 0);
+  const r = {an_total: s('an_total'), an_inteira: s('an_inteira'), an_tipo: s('an_tipo'), dom_total: s('dom_total'), dp: s('dp'), dp_ocup: s('dp_ocup'), dp_ocup_2010: s('dp_ocup_2010'), dp_nao_ocup: s('dp_nao_ocup'), iptu_dom: s('iptu_dom')};
+  const withI = list.filter(b => b.iptu_dom);
+  r.pi = r.dom_total ? r.an_inteira / r.dom_total * 100 : null;
+  r.pp = r.iptu_dom ? d3.sum(withI, b => b.an_inteira) / r.iptu_dom * 100 : null;
+  r.pd = r.dp ? r.dp_nao_ocup / r.dp * 100 : null;
+  r.var_ocup = r.dp_ocup_2010 ? (r.dp_ocup / r.dp_ocup_2010 - 1) * 100 : null;
+  return r;
+}
+const inZone = b => !S.ap || b.ap === S.ap;
+const scopeList = () => S.foco ? [byCod.get(S.foco)] : B.filter(inZone);
+
+/* ------------------------------------------------------------ KPIs */
+function renderKPIs() {
+  const r = agg(scopeList());
+  const set = (k, v, f) => { const el = document.querySelector(`[data-k=${k}]`); (SN[k] ||= new UI.SlidingNumber(el, f)).set(v ?? 0, f === pct ? (Math.abs(v) >= 10 ? 1 : 2) : 0); };
+  set('an_inteira', r.an_inteira, fInt); set('dom_total', r.dom_total, fInt); set('pi', r.pi, pct); set('dp_ocup', r.dp_ocup, fInt); set('dp_nao_ocup', r.dp_nao_ocup, fInt);
+  const allT = S.tipos.size === 4;
+  $('k1s').innerHTML = `de <b>${fInt(r.an_total)}</b> anúncios no total` + (allT ? '' : `<br>${fInt(r.an_tipo)} nos tipos filtrados`);
+  $('k2s').innerHTML = `IPTU 2026: <b>${fInt(r.iptu_dom)}</b> unidades residenciais (casas e apartamentos)`;
+  $('k3s').innerHTML = `Sobre o cadastro IPTU: <b>${pct(r.pp)}</b>`;
+  const v = r.var_ocup;
+  $('k4s').innerHTML = v == null ? '—' : `<b>${v >= 0 ? '▲ +' : '▼ −'}${fDec(Math.abs(v), 1)}%</b> em relação a 2010 (${fInt(r.dp_ocup_2010)})`;
+  $('k5s').innerHTML = `<b>${pct(r.pd)}</b> dos domicílios particulares (vagos + uso ocasional)`;
+  $('scope').innerHTML = 'Escopo dos números: <b>' + esc(S.foco ? byCod.get(S.foco).nome : S.ap ? AP[S.ap] : 'município do Rio de Janeiro') + '</b>' + (S.foco || S.ap ? ` · média municipal de anúncios inteiros/IBGE: ${pct(REF.pi)}` : '');
+}
+function renderLede() {
+  const top = B.filter(b => b.dom_total >= 1000).sort((a, b) => b.pi - a.pi).slice(0, 3);
+  $('lede').classList.remove('shim'); $('lede').removeAttribute('aria-label'); $('lede').innerHTML = `Os <strong>${fInt(REF.an_inteira)}</strong> anúncios de unidades inteiras equivalem a <strong>${pct(REF.pi)}</strong> dos domicílios da cidade, mas a proporção passa de ${fDec(Math.floor(top[2].pi), 0)}% em ${top.map(b => esc(b.nome)).join(', ').replace(/, ([^,]*)$/, ' e $1')}.`;
+}
+
+/* ------------------------------------------------------------ escalas do coropleto */
+function classes(mode, valor) {
+  const m = MODES[mode], br = m.br[valor], P = PAL();
+  if (valor === 'd') {
+    const n = br.length + 1, cls = [];
+    for (let i = 0; i < n; i++) { const lo = i ? br[i - 1] : -Infinity, hi = i < br.length ? br[i] : Infinity; cls.push({lo, hi, side: hi <= 0 ? -1 : lo >= 0 ? 1 : 0}); }
+    const below = cls.filter(c => c.side < 0), above = cls.filter(c => c.side > 0);
+    below.forEach((c, i) => c.col = P.below[Math.min(P.below.length - 1, below.length - 1 - i)]);
+    above.forEach((c, i) => c.col = P.above[Math.min(P.above.length - 1, i)]);
+    cls.filter(c => !c.side).forEach(c => c.col = P.neutral);
+    return cls;
+  }
+  const n = br.length + 1, step = (P.seq.length - 1) / (n - 1);
+  return d3.range(n).map(i => ({lo: i ? br[i - 1] : -Infinity, hi: i < br.length ? br[i] : Infinity, col: P.seq[Math.round(i * step)]}));
+}
+const field = (mode, valor) => MODES[mode][valor];
+function colorOf(b, cls, f) { const v = b[f]; if (v == null) return 'url(#hatch)'; const c = cls.find(c => v < c.hi) || cls[cls.length - 1]; return c.col; }
+
+/* ------------------------------------------------------------ mapa */
+const mapbox = $('mapbox'), svgTop = d3.select('#svgTop'), gBase = d3.select('#gBase'), gTop = d3.select('#gTop'), gLab = d3.select('#gLab'), cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, proj, pathGen, T = d3.zoomIdentity, zoom, px, py, drawQueued = false;
+function sizeMap() {
+  W = mapbox.clientWidth; H = Math.round(Math.max(W < 600 ? 250 : 380, Math.min(640, W * 0.58)));
+  mapbox.style.height = H + 'px';
+  const dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!FEAT.length) return;
+  proj = d3.geoMercator().fitExtent([[14, 14], [W - 14, H - 14]], {type: 'FeatureCollection', features: FEAT});
+  pathGen = d3.geoPath(proj);
+  gBase.selectAll('path').attr('d', pathGen); gTop.selectAll('path').attr('d', pathGen);
+  FEAT.forEach(f => { f.cen = pathGen.centroid(f); f.bb = pathGen.bounds(f); });
+  projectPoints(); zoom.extent([[0, 0], [W, H]]).translateExtent([[-W * .2, -H * .2], [W * 1.2, H * 1.2]]);
+  drawLabels(); queueDraw();
+}
+function projectPoints() {
+  if (!PTS || !proj) return;
+  const n = PTS.x.length; px = new Float32Array(n); py = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const p = proj([PTS.lon0 + PTS.x[i] * PTS.q, PTS.lat0 + PTS.y[i] * PTS.q]); px[i] = p[0]; py[i] = p[1]; }
+}
+function initMap(topo) {
+  FEAT = topojson.feature(topo, topo.objects.bairros).features.filter(f => byCod.has(f.properties.c));
+  FEAT.forEach(f => f.b = byCod.get(f.properties.c));
+  gBase.selectAll('path').data(FEAT).join('path').attr('vector-effect', 'non-scaling-stroke');
+  gTop.selectAll('path').data(FEAT).join('path').attr('class', 'bz').attr('vector-effect', 'non-scaling-stroke').attr('fill', 'transparent')
+    .on('pointerenter pointermove', (e, f) => { hoverCod = f.b.codbairro; showTip(e, f.b); styleTop(); })
+    .on('pointerleave', () => { hoverCod = null; hideTip(); styleTop(); })
+    .on('click', (e, f) => { const c = f.b.codbairro, was = S.sel.includes(c), full = !was && S.sel.length >= 4; toggleSel(c); const rc = mapbox.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
+      if (full) spark(x, y, SPARKGREY, {n: 6, radius: 20, size: 8}); else if (!was) spark(x, y, selColor(c), {n: 10, radius: 40, size: 16}); else spark(x, y, SPARKGREY, {n: 6, radius: 22, size: 9});
+      if (e.pointerType === 'touch') showTip(e, f.b); else if (hoverCod === c) showTip(e, f.b); });
+  zoom = d3.zoom().scaleExtent([1, 40]).on('zoom', e => { T = e.transform; gBase.attr('transform', T); gTop.attr('transform', T); drawLabels(); queueDraw(); hideTip(); });
+  svgTop.call(zoom).on('dblclick.zoom', null);
+  $('zIn').onclick = () => svgTop.transition().duration(350).call(zoom.scaleBy, 1.6);
+  $('zOut').onclick = () => svgTop.transition().duration(350).call(zoom.scaleBy, 1 / 1.6);
+  $('zReset').onclick = () => svgTop.transition().duration(600).call(zoom.transform, d3.zoomIdentity);
+  sizeMap(); new ResizeObserver(() => { if (mapbox.clientWidth !== W) sizeMap(); }).observe(mapbox);
+}
+let hoverCod = null;
+function zoomToBounds(list) {
+  if (!list.length || !pathGen) return;
+  const bb = list.map(f => f.bb), x0 = d3.min(bb, b => b[0][0]), y0 = d3.min(bb, b => b[0][1]), x1 = d3.max(bb, b => b[1][0]), y1 = d3.max(bb, b => b[1][1]);
+  const k = Math.min(12, 0.85 / Math.max((x1 - x0) / W, (y1 - y0) / H));
+  svgTop.transition().duration(750).call(zoom.transform, d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2));
+}
+function renderMap() {
+  const m = MODES[S.mode], P = PAL();
+  $('mapTitle').textContent = m.title; $('mapSub').textContent = m.sub;
+  if (m.kind === 'pts') {
+    gBase.selectAll('path').attr('fill', f => inZone(f.b) ? P.land : (isDark() ? '#0B1A2E' : '#E9EEF4')).attr('stroke', P.border).attr('stroke-width', .6);
+  } else {
+    const f = field(S.mode, S.valor), cls = classes(S.mode, S.valor);
+    gBase.selectAll('path').attr('fill', d => colorOf(d.b, cls, f)).attr('stroke', isDark() ? '#0A1A30' : '#FFFFFF').attr('stroke-width', .7)
+      .attr('opacity', d => inZone(d.b) ? 1 : .22);
+  }
+  styleTop(); renderLegend(); queueDraw();
+}
+function styleTop() {
+  const P = PAL();
+  gTop.selectAll('path').attr('stroke', f => S.sel.includes(f.b.codbairro) ? selColor(f.b.codbairro) : f.b.codbairro === hoverCod ? P.hover : f.b.codbairro === S.foco ? P.hover : 'none')
+    .attr('stroke-width', f => S.sel.includes(f.b.codbairro) ? 3 : f.b.codbairro === S.foco ? 2.4 : 1.6)
+    .attr('stroke-dasharray', f => f.b.codbairro === S.foco && !S.sel.includes(f.b.codbairro) ? '4 3' : null);
+  /* só reordena quando preciso: mover o nó entre pointerdown e pointerup cancela o clique */
+  const up = gTop.selectAll('path').filter(f => S.sel.includes(f.b.codbairro) || f.b.codbairro === hoverCod).nodes(), host = gTop.node(), kids = host.children;
+  if (!up.every((nd, i) => kids[kids.length - up.length + i] === nd)) up.forEach(nd => host.appendChild(nd));
+  drawLabels();
+}
+function drawLabels() {
+  if (!FEAT.length) return;
+  const list = FEAT.filter(f => S.sel.includes(f.b.codbairro) || f.b.codbairro === S.foco);
+  gLab.selectAll('text').data(list, f => f.b.codbairro).join('text')
+    .attr('transform', f => `translate(${T.applyX(f.cen[0])},${T.applyY(f.cen[1])})`)
+    .attr('text-anchor', 'middle').attr('dy', '.35em').attr('pointer-events', 'none')
+    .style('font', '700 12px Comfortaa,sans-serif').style('paint-order', 'stroke').style('stroke', isDark() ? '#071426' : '#FFFFFF').style('stroke-width', '4px')
+    .style('fill', isDark() ? '#FFFFFF' : '#0D3567').text(f => f.b.nome);
+}
+function queueDraw() { if (drawQueued) return; drawQueued = true; requestAnimationFrame(() => { drawQueued = false; drawCanvas(); }); }
+function drawCanvas() {
+  ctx.clearRect(0, 0, W, H);
+  const m = MODES[S.mode]; if (m.kind !== 'pts' || !px) return;
+  const P = PAL(), n = px.length, k = T.k, r = Math.min(5, 1.7 + Math.log2(k) * 0.7);
+  const onlyEnt = S.mode === 'inteiras';
+  const ok = i => { const t = PTS.t[i]; if (onlyEnt && t !== 0) return false; if (!S.tipos.has(t)) return false; return true; };
+  const zoneOf = i => !S.ap || B[PTS.b[i]].ap === S.ap;
+  if (S.layer === 'calor') return drawHeat(ok, zoneOf, P);
+  for (const pass of [[1, P.oth], [0, P.ent]]) {
+    ctx.fillStyle = pass[1];
+    for (const dim of [true, false]) {
+      ctx.globalAlpha = dim ? .08 : (k < 2 ? .5 : .7);
+      for (let i = 0; i < n; i++) {
+        const isEnt = PTS.t[i] === 0; if ((pass[0] === 0) !== isEnt || !ok(i) || zoneOf(i) === dim) continue;
+        const x = T.x + px[i] * k, y = T.y + py[i] * k; if (x < -5 || y < -5 || x > W + 5 || y > H + 5) continue;
+        ctx.fillRect(x - r / 2, y - r / 2, r, r);
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+let heatCv = document.createElement('canvas'), spr = null, sprR = 0, lut = null, lutDark = null;
+function drawHeat(ok, zoneOf, P) {
+  const R = Math.round(Math.min(40, 9 * Math.pow(T.k, 0.55)));
+  if (!spr || sprR !== R) { spr = document.createElement('canvas'); spr.width = spr.height = R * 2; const c = spr.getContext('2d'), g = c.createRadialGradient(R, R, 0, R, R, R); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, R * 2, R * 2); sprR = R; }
+  if (!lut || lutDark !== isDark()) { const c = document.createElement('canvas'); c.width = 256; c.height = 1; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 0); P.heat.forEach((col, i) => g.addColorStop(i / (P.heat.length - 1), col)); x.fillStyle = g; x.fillRect(0, 0, 256, 1); lut = x.getImageData(0, 0, 256, 1).data; lutDark = isDark(); }
+  heatCv.width = W; heatCv.height = H; const h = heatCv.getContext('2d'); h.globalAlpha = 0.022;
+  for (let i = 0, n = px.length; i < n; i++) {
+    if (!ok(i) || !zoneOf(i)) continue;
+    const x = T.x + px[i] * T.k, y = T.y + py[i] * T.k; if (x < -R || y < -R || x > W + R || y > H + R) continue;
+    h.drawImage(spr, x - R, y - R);
+  }
+  const img = h.getImageData(0, 0, W, H), d = img.data; let mx = 1; for (let i = 3; i < d.length; i += 4) if (d[i] > mx) mx = d[i];
+  for (let i = 0; i < d.length; i += 4) { const a = d[i + 3]; if (!a) continue; const j = Math.round(Math.sqrt(a / mx) * 255) * 4; d[i] = lut[j]; d[i + 1] = lut[j + 1]; d[i + 2] = lut[j + 2]; d[i + 3] = Math.min(235, 60 + j / 4 * 0.9); }
+  h.putImageData(img, 0, 0); ctx.drawImage(heatCv, 0, 0, W, H);
+}
+function renderLegend() {
+  const m = MODES[S.mode], P = PAL(), el = $('legend');
+  if (m.kind === 'pts') {
+    const sc = B.filter(inZone), cnt = i => d3.sum(sc, b => [b.an_inteira, b.an_quarto, b.an_compart, b.an_hotel][i]);
+    const ent = S.tipos.has(0) ? cnt(0) : 0, oth = S.mode === 'inteiras' ? 0 : [1, 2, 3].filter(i => S.tipos.has(i)).reduce((s, i) => s + cnt(i), 0);
+    $('lgTitle').textContent = S.layer === 'calor' ? 'Densidade de anúncios' : 'Anúncios por tipo';
+    el.innerHTML = (S.layer === 'calor' ? `<div class="heatbar" style="background:linear-gradient(90deg,${P.heat.slice(1).join(',')})"></div><div class="lg-row" style="justify-content:space-between"><span>menor</span><span>maior concentração</span></div>` : '')
+      + `<div class="lg-row"><span class="dot" style="background:${P.ent}"></span><span>Unidade inteira</span><b style="margin-left:auto">${fInt(ent)}</b></div>`
+      + (S.mode === 'inteiras' ? '' : `<div class="lg-row"><span class="dot" style="background:${P.oth}"></span><span>Quarto privado, compartilhado ou de hotel</span><b style="margin-left:auto">${fInt(oth)}</b></div>`)
+      + `<div class="lg-ref">${PTS ? 'Localização aproximada: o Airbnb desloca cada ponto em até ~150 m.' : '<span class="spin" style="display:inline-block;vertical-align:-2px"></span> carregando pontos…'}</div>`;
+    return;
+  }
+  const cls = classes(S.mode, S.valor), f = field(S.mode, S.valor);
+  const fmt = v => S.valor === 'abs' ? fInt(v) : S.valor === 'd' ? (v > 0 ? '+' : v < 0 ? '−' : '') + LOC.format(',.2~f')(Math.abs(v)) : LOC.format(',.2~f')(v);
+  const unit = S.valor === 'abs' ? '' : S.valor === 'd' ? ' p.p.' : '%';
+  $('lgTitle').textContent = S.valor === 'abs' ? m.absLabel : S.valor === 'd' ? 'Diferença para a média municipal' : m.label + ' (%)';
+  const counts = cls.map(c => B.filter(b => inZone(b) && b[f] != null && b[f] >= c.lo && b[f] < c.hi).length);
+  el.innerHTML = cls.slice().reverse().map((c, i) => { const j = cls.length - 1 - i; const lab = c.lo === -Infinity ? `abaixo de ${fmt(c.hi)}${unit}` : c.hi === Infinity ? `${fmt(c.lo)}${unit} ou mais` : `${fmt(c.lo)} a ${fmt(c.hi)}${unit}`; return `<div class="lg-row"><span class="sw" style="background:${c.col}"></span><span>${lab}</span><span style="margin-left:auto;color:var(--muted)">${counts[j]}</span></div>`; }).join('')
+    + (B.some(b => b[f] == null) ? `<div class="lg-row"><svg class="sw" viewBox="0 0 22 13" style="border:0"><rect width="22" height="13" rx="3" fill="url(#hatch)"/></svg><span>sem registro no IPTU</span></div>` : '')
+    + `<div class="lg-ref">Média municipal: <b>${S.mode === 'desoc' ? pct(REF.pd) : S.mode === 'ibge' ? pct(REF.pi) : pct(REF.pp)}</b>. Número à direita: bairros por faixa.</div>`;
+}
+
+/* ------------------------------------------------------------ tooltip */
+const tipEl = $('tip');
+function tipHTML(b) {
+  const r = (k, v, s) => `<div class="r"><span>${k}</span><b>${v}${s ? `<small>${s}</small>` : ''}</b></div>`;
+  return `<div class="tn">${esc(b.nome)}</div><div class="tz">${esc(AP[b.ap])} · RA ${esc(b.regiao_adm)}</div>`
+    + `<div class="cat">Anúncios · ${esc(perLabel(S.periodo))}</div>` + r('Total', fInt(b.an_total)) + r('Unidades inteiras', fInt(b.an_inteira)) + r('Outros tipos', fInt(b.an_outros))
+    + `<div class="cat">Domicílios</div>` + r('Total IBGE 2022', fInt(b.dom_total)) + r('Total IPTU 2026', b.iptu_dom ? fInt(b.iptu_dom) : 'sem registro') + r('Ocupados', fInt(b.dp_ocup)) + r('Não ocupados', fInt(b.dp_nao_ocup), pct(b.pd))
+    + `<div class="cat">Indicadores · diferença para a média</div>` + r('Inteiras / IBGE', pct(b.pi), ppt(b.dpi)) + r('Inteiras / IPTU', pct(b.pp), ppt(b.dpp)) + r('Não ocupados', pct(b.pd), ppt(b.dpd))
+    + `<div class="ft">${S.sel.includes(b.codbairro) ? 'Selecionado · clique para remover' : 'Clique para selecionar'} · ${S.sel.length}/4</div>`;
+}
+/* tooltip que segue o cursor com mola (Animate UI Tooltip) */
+function placeTip(el, box, e, jump) {
+  const rc = box.getBoundingClientRect(); let x = e.clientX - rc.left + 16, y = e.clientY - rc.top + 16;
+  const w = el.offsetWidth, h = el.offsetHeight;
+  if (x + w > rc.width - 6) x = e.clientX - rc.left - w - 16; if (x < 6) x = 6;
+  if (y + h > rc.height - 6) y = Math.max(6, rc.height - h - 6);
+  const st = el._f || (el._f = {x, y, tx: x, ty: y, raf: 0, last: 0});
+  st.tx = x; st.ty = y;
+  if (jump || UI.reduced) { st.x = x; st.y = y; el.style.left = x + 'px'; el.style.top = y + 'px'; return; }
+  if (!st.raf) { st.last = performance.now(); st.raf = requestAnimationFrame(function f(now) { const k = 1 - Math.exp(-Math.max(0, Math.min(.05, (now - st.last) / 1000)) * 16); st.last = now; st.x += (st.tx - st.x) * k; st.y += (st.ty - st.y) * k; el.style.left = st.x + 'px'; el.style.top = st.y + 'px'; st.raf = Math.abs(st.tx - st.x) + Math.abs(st.ty - st.y) > .4 ? requestAnimationFrame(f) : 0; }); }
+}
+function showTip(e, b) { const was = tipEl.classList.contains('on'); tipEl.innerHTML = tipHTML(b); tipEl.classList.add('on'); placeTip(tipEl, mapbox, e, !was); }
+function hideTip() { tipEl.classList.remove('on'); }
+
+/* ------------------------------------------------------------ seleção e comparador */
+function toggleSel(c) {
+  const i = S.sel.indexOf(c);
+  if (i >= 0) S.sel.splice(i, 1); else if (S.sel.length >= 4) { toast('Máximo de 4 bairros: remova um para trocar.'); return; } else S.sel.push(c);
+  syncSel();
+}
+function syncSel() {
+  $('selChips').innerHTML = S.sel.map(c => `<div class="selchip"><span class="dot" style="background:${selColor(c)}"></span><span>${esc(byCod.get(c).nome)}</span><button type="button" data-rm="${c}" aria-label="Remover ${esc(byCod.get(c).nome)}">×</button></div>`).join('');
+  $('bCmp').disabled = S.sel.length < 2; $('bCmp').textContent = `Comparar bairros (${S.sel.length}/4)`;
+  $('bClr').hidden = !S.sel.length;
+  $('selHint').textContent = S.sel.length < 2 ? `Clique em ${S.sel.length ? 'mais ' + (2 - S.sel.length) + ' bairro' : 'até 4 bairros'} no mapa, nos rankings ou na tabela.` : 'Pronto para comparar.';
+  styleTop(); renderRanks(); renderTable(); renderScatter();
+  if (!$('comparador').hidden) { if (S.sel.length < 2) { $('comparador').hidden = true; NAV.refresh(); } else renderCmp(); }
+}
+$('selChips').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) toggleSel(b.dataset.rm); };
+$('bClr').onclick = () => { S.sel = []; syncSel(); };
+$('bCmp').onclick = () => { $('comparador').hidden = false; NAV.refresh(); renderCmp(); UI.scrollCheck(); $('comparador').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); };
+$('bCmpClose').onclick = () => { $('comparador').hidden = true; NAV.refresh(); };
+const CMP = [
+  ['an_total', 'Anúncios totais', 'int'], ['an_inteira', 'Anúncios de unidades inteiras', 'int'], ['an_outros', 'Outros tipos de anúncio', 'int'],
+  ['dom_total', 'Domicílios totais · IBGE', 'int'], ['iptu_dom', 'Domicílios · IPTU', 'int'], ['dp_ocup', 'Domicílios ocupados', 'int'], ['dp_nao_ocup', 'Domicílios desocupados', 'int'],
+  ['pi', 'Anúncios inteiros / IBGE', 'pct', 'dpi'], ['pp', 'Anúncios inteiros / IPTU', 'pct', 'dpp'], ['pd', '% de domicílios desocupados', 'pct', 'dpd']
+];
+function renderCmp() {
+  const L = S.sel.map(c => byCod.get(c));
+  $('cmpCards').style.gridTemplateColumns = `repeat(${L.length},minmax(0,1fr))`;
+  if (innerWidth < 700) $('cmpCards').style.gridTemplateColumns = 'repeat(auto-fit,minmax(160px,1fr))';
+  const ext = Object.fromEntries(CMP.map(([k]) => { const v = L.map(b => b[k]).filter(v => v != null); return [k, [d3.max(v), d3.min(v)]]; }));
+  $('cmpCards').innerHTML = L.map((b, i) => `<article class="ccard" style="animation-delay:${i * 70}ms;border-top:4px solid ${selColor(b.codbairro)}"><div class="cn"><h3>${esc(b.nome)}</h3></div><div class="cz">${esc(AP[b.ap])}</div>`
+    + CMP.map(([k, l, t, dk]) => { const v = b[k], [mx, mn] = ext[k], hi = v != null && v === mx && mx !== mn, lo = v != null && v === mn && mx !== mn;
+      return `<div class="crow${hi ? ' hl' : ''}"><span class="k">${l}</span><span class="val"><b>${t === 'pct' ? pct(v) : v == null ? 'sem registro' : fInt(v)}</b>${hi ? '<span class="bdg hi">maior</span>' : lo ? '<span class="bdg lo">menor</span>' : ''}${dk ? `<small>${ppt(b[dk])} vs média</small>` : ''}</span></div>`; }).join('') + '</article>').join('');
+  const BARS = [['pi', 'Anúncios inteiros / IBGE', REF.pi], ['pp', 'Anúncios inteiros / IPTU', REF.pp], ['pd', 'Domicílios desocupados (%)', REF.pd], ['an_inteira', 'Anúncios de unidades inteiras'], ['dom_total', 'Domicílios totais · IBGE'], ['dp_nao_ocup', 'Domicílios desocupados']];
+  $('cmpBars').innerHTML = BARS.map(([k, l, ref]) => { const mx = Math.max(d3.max(L, b => b[k] || 0), ref || 0) || 1; const isP = ref != null;
+    return `<div class="panel bars"><h3>${l}</h3>` + L.map(b => `<div class="br"><span class="nm" title="${esc(b.nome)}">${esc(b.nome)}</span><span class="tr"><span class="fl" style="width:${(b[k] || 0) / mx * 100}%;background:${selColor(b.codbairro)}"></span>${isP ? `<span class="avg" style="left:${ref / mx * 100}%"></span>` : ''}</span><span class="vl">${isP ? pct(b[k]) : fInt(b[k])}</span></div>`).join('')
+      + (isP ? `<div style="font-size:11.5px;color:var(--muted);margin-top:6px">┆ média municipal ${pct(ref)}</div>` : '') + '</div>'; }).join('');
+}
+
+/* ------------------------------------------------------------ rankings */
+const zoneList = () => B.filter(inZone);
+function rankList(k, n = 10, pctRank = true) { return zoneList().filter(b => b[k] != null && (!pctRank || !S.minDom || b.dom_total >= 1000)).sort((a, b) => b[k] - a[k]).slice(0, n); }
+function RANKS() {
+  return [
+    {id: 'r1', t: 'Mais anúncios de unidades inteiras', s: 'Quantidade absoluta, set/2026', k: 'an_inteira', fmt: fInt, list: rankList('an_inteira', 10, false), sub: b => pct(b.pi) + ' dos domic.'},
+    {id: 'r2', t: 'Maior % de inteiras sobre domicílios IBGE', s: `Média municipal ${pct(REF.pi)}`, k: 'pi', fmt: pct, list: rankList('pi'), sub: b => ppt(b.dpi)},
+    {id: 'r3', t: 'Maior % de inteiras sobre unidades IPTU', s: `Média municipal ${pct(REF.pp)}`, k: 'pp', fmt: pct, list: rankList('pp'), sub: b => ppt(b.dpp)},
+    S.rankDes === 'pct'
+      ? {id: 'r4', t: 'Domicílios desocupados', s: `Percentual · média municipal ${pct(REF.pd)}`, k: 'pd', fmt: pct, list: rankList('pd'), sub: b => fInt(b.dp_nao_ocup), tog: true}
+      : {id: 'r4', t: 'Domicílios desocupados', s: 'Quantidade absoluta', k: 'dp_nao_ocup', fmt: fInt, list: rankList('dp_nao_ocup', 10, false), sub: b => pct(b.pd), tog: true}
+  ];
+}
+const rkKeys = {};
+function renderRanks() {
+  if (!B.length) return;
+  const RS = RANKS(), keep = {};
+  RS.forEach(R => { const k = R.k + '|' + R.list.map(b => b.codbairro).join(','); keep[R.id] = rkKeys[R.id] === k; rkKeys[R.id] = k; });
+  $('rkGrid').innerHTML = RS.map(R => { const mx = d3.max(R.list, b => b[R.k]) || 1;
+    return `<div class="panel rk" id="${R.id}"><div class="rk-hd"><div><h3>${R.t}</h3><p>${R.s}${S.ap ? ' · ' + esc(AP[S.ap]) : ''}</p></div>${R.tog ? '<div class="tabs sm" id="tabDes"></div>' : ''}</div>`
+      + (R.list.length ? R.list.map((b, i) => `<button type="button" class="rk-row al${keep[R.id] ? ' in' : ''}${S.sel.includes(b.codbairro) || S.foco === b.codbairro ? ' sel' : ''}" data-c="${b.codbairro}"><span class="i">${i + 1}</span><span class="nm">${esc(b.nome)}</span><span class="tr"><span class="fl" style="width:${b[R.k] / mx * 100}%"></span></span><span class="vl">${R.fmt(b[R.k])}<small>${R.sub(b)}</small></span></button>`).join('') : '<div class="empty">Nenhum bairro neste filtro.</div>') + '</div>'; }).join('');
+  tabs($('tabDes'), [['pct', '%'], ['abs', 'Absoluto']], S.rankDes, v => { S.rankDes = v; renderRanks(); });
+  RS.forEach(R => UI.animatedList($(R.id), !keep[R.id]));
+}
+$('rkGrid').addEventListener('click', e => { const r = e.target.closest('.rk-row'); if (r) toggleSel(r.dataset.c); });
+UI.listKeys($('rkGrid'), '.rk-row');
+$('minDom').onclick = () => { S.minDom = !S.minDom; $('minDom').setAttribute('aria-checked', S.minDom); renderRanks(); };
+
+/* ------------------------------------------------------------ dispersão */
+function spearman(xs, ys) {
+  const rk = a => { const idx = a.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]); const r = new Array(a.length); for (let i = 0; i < idx.length;) { let j = i; while (j + 1 < idx.length && idx[j + 1][0] === idx[i][0]) j++; for (let t = i; t <= j; t++) r[idx[t][1]] = (i + j) / 2; i = j + 1; } return r; };
+  const a = rk(xs), b = rk(ys), ma = d3.mean(a), mb = d3.mean(b);
+  return d3.sum(a, (v, i) => (v - ma) * (b[i] - mb)) / Math.sqrt(d3.sum(a, v => (v - ma) ** 2) * d3.sum(b, v => (v - mb) ** 2));
+}
+function renderScatter() {
+  const fig = $('scFig'); if ($('pDisp').hidden || !B.length) return;
+  const w = fig.clientWidth, h = fig.clientHeight, m = {l: 62, r: 16, t: 14, b: 40}, svg = d3.select('#scSvg');
+  const data = B.filter(b => b.pi != null && b.pd != null);
+  const x = d3.scaleSymlog().constant(0.05).domain([0, d3.max(data, b => b.pi) * 1.08]).range([m.l, w - m.r]);
+  const y = d3.scaleLinear().domain([0, Math.ceil(d3.max(data, b => b.pd) / 5) * 5 + 2]).range([h - m.b, m.t]);
+  const rr = d3.scaleSqrt().domain([0, d3.max(data, b => b.dom_total)]).range([2, w < 520 ? 12 : 18]);
+  const zl = data.filter(inZone), rho = spearman(zl.map(b => b.pi), zl.map(b => b.pd));
+  const strength = Math.abs(rho) < .1 ? 'praticamente não se relacionam' : rho > 0 ? (rho > .4 ? 'andam juntos' : 'têm relação positiva fraca') : (rho < -.4 ? 'andam em sentidos opostos' : 'têm relação negativa fraca');
+  $('scTitle').textContent = `Anúncios inteiros e domicílios não ocupados ${strength}`;
+  $('scSub').textContent = `Correlação de Spearman ρ = ${fDec(rho, 2)} entre ${zl.length} bairros${S.ap ? ' de ' + AP[S.ap] : ''}. Associação não implica causalidade.`;
+  const xt = [0, 0.1, 0.5, 1, 2, 5, 10, 20, 30].filter(t => t <= x.domain()[1] && (w >= 520 || [0, 1, 5, 20].includes(t)));
+  const P = PAL(), dark = isDark();
+  const lab = new Set([...data.filter(b => b.dom_total >= 1000).sort((a, b) => b.pi - a.pi).slice(0, 4), ...data.sort((a, b) => b.pd - a.pd).slice(0, 2), ...S.sel.map(c => byCod.get(c))].map(b => b.codbairro));
+  svg.html(`<g>${y.ticks(6).map(t => `<line x1="${m.l}" x2="${w - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${m.l - 8}" y="${y(t)}" dy=".32em" text-anchor="end">${t}%</text>`).join('')}
+    ${xt.map(t => `<text x="${x(t)}" y="${h - m.b + 18}" text-anchor="middle">${fDec(t, t < 1 && t > 0 ? 1 : 0)}%</text><line x1="${x(t)}" x2="${x(t)}" y1="${h - m.b}" y2="${h - m.b + 5}" stroke="var(--line)"/>`).join('')}
+    <line x1="${m.l}" x2="${w - m.r}" y1="${h - m.b}" y2="${h - m.b}" stroke="var(--line)"/>
+    <text x="${w - m.r}" y="${h - 4}" text-anchor="end">anúncios inteiros / domicílios IBGE →</text>
+        <text transform="translate(14,${m.t}) rotate(-90)" text-anchor="end">domicílios não ocupados (%) →</text>
+    <line x1="${x(REF.pi)}" x2="${x(REF.pi)}" y1="${m.t}" y2="${h - m.b}" stroke="var(--muted)" stroke-dasharray="5 4"/><line x1="${m.l}" x2="${w - m.r}" y1="${y(REF.pd)}" y2="${y(REF.pd)}" stroke="var(--muted)" stroke-dasharray="5 4"/>
+    <text x="${x(REF.pi) + 5}" y="${m.t + 10}">média ${pct(REF.pi)}</text><text x="${w - m.r}" y="${y(REF.pd) - 6}" text-anchor="end">média ${pct(REF.pd)}</text></g>
+    <g id="scDots"></g><g id="scLab"></g>`);
+  const dots = d3.select('#scDots').selectAll('circle').data(data.slice().sort((a, b) => b.dom_total - a.dom_total), b => b.codbairro).join('circle')
+    .attr('cx', b => x(b.pi)).attr('cy', b => y(b.pd)).attr('r', b => rr(b.dom_total))
+    .attr('fill', b => S.sel.includes(b.codbairro) ? selColor(b.codbairro) : P.ent).attr('fill-opacity', b => !inZone(b) ? .08 : S.sel.includes(b.codbairro) ? .95 : .42)
+    .attr('stroke', dark ? '#071426' : '#fff').attr('stroke-width', 1.2).style('cursor', 'pointer')
+    .on('pointerenter pointermove', (e, b) => { const t = $('scTip'), was = t.classList.contains('on'); t.innerHTML = tipHTML(b); t.classList.add('on'); placeTip(t, fig, e, !was); })
+    .on('pointerleave', () => $('scTip').classList.remove('on')).on('click', (e, b) => toggleSel(b.codbairro));
+  d3.select('#scLab').selectAll('text').data(data.filter(b => lab.has(b.codbairro) && inZone(b))).join('text').attr('class', 'lab')
+    .attr('x', b => x(b.pi) + (x(b.pi) > w - 110 ? -rr(b.dom_total) - 4 : rr(b.dom_total) + 4)).attr('y', b => y(b.pd)).attr('dy', '.35em').attr('text-anchor', b => x(b.pi) > w - 110 ? 'end' : 'start').text(b => b.nome);
+  /* Crosshair (React Bits): guias até os eixos, com ímã no bairro mais próximo */
+  const xh = svg.insert('g', '#scDots').attr('class', 'xh').attr('opacity', 0).attr('pointer-events', 'none');
+  const lv = xh.append('line'), lh = xh.append('line'), tx = xh.append('g'), ty = xh.append('g');
+  [tx, ty].forEach(g => { g.append('rect').attr('rx', 4).attr('height', 20).attr('y', -10); g.append('text').attr('dy', '.35em').attr('text-anchor', 'middle'); });
+  let cur = null, tgt = null, rq = 0;
+  const paint = () => {
+    lv.attr('x1', cur[0]).attr('x2', cur[0]).attr('y1', cur[1]).attr('y2', h - m.b); lh.attr('x1', m.l).attr('x2', cur[0]).attr('y1', cur[1]).attr('y2', cur[1]);
+    const t1 = pct(tgt[2]), t2 = pct(tgt[3]), w1 = t1.length * 7.4 + 14, w2 = t2.length * 7.4 + 14;
+    tx.attr('transform', `translate(${Math.max(m.l + w1 / 2, Math.min(w - m.r - w1 / 2, cur[0]))},${h - m.b + 14})`); tx.select('rect').attr('x', -w1 / 2).attr('width', w1); tx.select('text').text(t1);
+    ty.attr('transform', `translate(${Math.max(w2 / 2 + 2, m.l - w2 / 2 - 4)},${cur[1]})`); ty.select('rect').attr('x', -w2 / 2).attr('width', w2); ty.select('text').text(t2);
+  };
+  const step = () => { rq = 0; if (!cur) return; cur[0] += (tgt[0] - cur[0]) * .3; cur[1] += (tgt[1] - cur[1]) * .3; paint(); if (Math.abs(tgt[0] - cur[0]) + Math.abs(tgt[1] - cur[1]) > .3) rq = requestAnimationFrame(step); };
+  svg.on('pointermove.xh', e => {
+    const [mx, my] = d3.pointer(e); if (mx < m.l || mx > w - m.r || my < m.t || my > h - m.b) { xh.attr('opacity', 0); cur = null; return; }
+    let best = null, bd = 28; for (const b of data) { if (!inZone(b)) continue; const d = Math.hypot(x(b.pi) - mx, y(b.pd) - my); if (d < bd) { bd = d; best = b; } }
+    tgt = best ? [x(best.pi), y(best.pd), best.pi, best.pd] : [mx, my, x.invert(mx), y.invert(my)];
+    if (!cur || UI.reduced) cur = tgt.slice(0, 2); xh.attr('opacity', 1); paint(); if (!rq) rq = requestAnimationFrame(step);
+  }).on('pointerleave.xh', () => { xh.attr('opacity', 0); cur = null; });
+}
+new ResizeObserver(() => renderScatter()).observe($('scFig'));
+
+/* ------------------------------------------------------------ tabela */
+const COLS = [['nome', 'Bairro', 's'], ['ap', 'AP', 'ap'], ['an_inteira', 'Anúncios inteiros', 'i'], ['pi', '% IBGE', 'p'], ['dpi', 'Δ vs média', 'd'], ['pp', '% IPTU', 'p'], ['dpp', 'Δ vs média', 'd'], ['pd', '% não ocup.', 'p'], ['dpd', 'Δ vs média', 'd']];
+function renderTable() {
+  if (!B.length) return;
+  const q = S.q.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const rows = zoneList().filter(b => !q || b.nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes(q));
+  const {k, d} = S.sort; rows.sort((a, b) => { const va = a[k], vb = b[k]; if (va == null) return 1; if (vb == null) return -1; return (typeof va === 'string' ? va.localeCompare(vb, 'pt') : va - vb) * d; });
+  $('tbl').tHead.innerHTML = '<tr>' + COLS.map(([c, l]) => `<th data-k="${c}"${S.sort.k === c ? ` aria-sort="${S.sort.d > 0 ? 'ascending' : 'descending'}"` : ''}>${l}</th>`).join('') + '</tr>';
+  $('tbl').tBodies[0].innerHTML = rows.map(b => `<tr data-c="${b.codbairro}"${S.sel.includes(b.codbairro) || S.foco === b.codbairro ? ' class="sel"' : ''}>` + COLS.map(([c, , t]) => { const v = b[c];
+    return t === 's' ? `<td>${esc(v)}</td>` : t === 'ap' ? `<td>AP${v}</td>` : t === 'i' ? `<td>${fInt(v)}</td>` : t === 'p' ? `<td>${pct(v)}</td>` : `<td class="${v > 0.005 ? 'pos' : 'neg'}">${ppt(v)}</td>`; }).join('') + '</tr>').join('');
+  $('tCount').textContent = `${rows.length} bairros`;
+}
+$('tbl').tHead.onclick = e => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.k; S.sort = {k, d: S.sort.k === k ? -S.sort.d : (k === 'nome' || k === 'ap' ? 1 : -1)}; renderTable(); };
+$('tbl').tBodies[0].onclick = e => { const tr = e.target.closest('tr'); if (tr) toggleSel(tr.dataset.c); };
+$('tQ').oninput = e => { S.q = e.target.value; renderTable(); };
+
+/* ------------------------------------------------------------ exportação CSV */
+const DL = window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+const EXPCOLS = [['codbairro', 'cod_bairro'], ['nome', 'bairro'], ['ap', 'area_planejamento'], ['regiao_adm', 'regiao_administrativa'], ['an_total', 'anuncios_total'], ['an_inteira', 'anuncios_unidade_inteira'], ['an_quarto', 'anuncios_quarto_privado'], ['an_compart', 'anuncios_quarto_compartilhado'], ['an_hotel', 'anuncios_quarto_hotel'], ['dom_total', 'domicilios_total_ibge_2022'], ['dp', 'domicilios_particulares_2022'], ['dc', 'domicilios_coletivos_2022'], ['dp_ocup', 'dp_ocupados_2022'], ['dp_ocup_2010', 'dp_ocupados_2010'], ['dp_nao_ocup', 'dp_nao_ocupados_2022'], ['iptu_dom', 'iptu_casa_apto_2026'], ['iptu_res_total', 'iptu_residencial_todas_tipologias'], ['pi', 'pct_inteiras_sobre_ibge'], ['dpi', 'dif_pp_media_ibge'], ['pp', 'pct_inteiras_sobre_iptu'], ['dpp', 'dif_pp_media_iptu'], ['pd', 'pct_nao_ocupados'], ['dpd', 'dif_pp_media_nao_ocupados']];
+function csv(cols, rows) {
+  const f = v => v == null ? '' : typeof v === 'number' ? String(Math.round(v * 10000) / 10000).replace('.', ',') : '"' + String(v).replace(/"/g, '""') + '"';
+  return '﻿' + cols.map(c => c[1]).join(';') + '\n' + rows.map(r => cols.map(c => f(r[c[0]])).join(';')).join('\n');
+}
+async function save(name, text) {
+  const d = await DL;
+  if (!d) { /* fora do claude.ai: download direto pelo navegador */
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], {type: 'text/csv;charset=utf-8'}));
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); toast('Arquivo salvo: ' + name); return;
+  }
+  try { const r = await d.save({filename: name, data: text}); if (r.status === 'saved') toast('Arquivo salvo: ' + name); } catch (e) { toast(e?.code === 'declined' ? 'Exportação cancelada.' : 'Não foi possível exportar agora.'); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.exp'); if (!b) return; const per = S.periodo;
+  if (b.dataset.exp === 'tab') save(`airbnb_rio_bairros_${per}.csv`, csv([['periodo', 'periodo'], ...EXPCOLS], zoneList().map(x => ({...x, periodo: per}))));
+  if (b.dataset.exp === 'cmp') save(`airbnb_rio_comparacao_${per}.csv`, csv([['periodo', 'periodo'], ...EXPCOLS], S.sel.map(c => ({...byCod.get(c), periodo: per}))));
+  if (b.dataset.exp === 'rank') {
+    const keep = S.rankDes; const rows = [];
+    for (const mode of ['pct', 'abs']) { S.rankDes = mode; RANKS().forEach(R => { if (R.id === 'r4' || mode === 'pct') R.list.forEach((x, i) => rows.push({ranking: R.t + (R.id === 'r4' ? (mode === 'pct' ? ' (%)' : ' (absoluto)') : ''), posicao: i + 1, ...x, periodo: per, filtro_zona: S.ap ? AP[S.ap] : 'cidade', filtro_min_domicilios: S.minDom ? '>=1000 (rankings %)' : 'nenhum'})); }); }
+    S.rankDes = keep;
+    save(`airbnb_rio_rankings_${per}.csv`, csv([['ranking', 'ranking'], ['posicao', 'posicao'], ['periodo', 'periodo'], ['filtro_zona', 'filtro_zona'], ['filtro_min_domicilios', 'filtro_min_domicilios'], ...EXPCOLS], rows));
+  }
+});
+
+/* ------------------------------------------------------------ metodologia */
+const perLabel = p => { if (!p) return ''; const [y, m] = p.split('-'); return ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][+m - 1] + '/' + y; };
+function renderMet() {
+  const q = META.qualidade, cg = META.conferencia_geo, pp0 = cg.por_periodo.find(p => p.periodo === S.periodo) || cg.por_periodo[0];
+  const qrow = b => `<tr><td>${esc(b.base)}</td><td>${fInt(b.linhas)}</td><td>${esc((b.chave || []).join(' + '))}</td><td>${fInt(b.duplicados_chave)}</td><td style="text-align:left;white-space:normal">${b.colunas.filter(c => c.ausentes).map(c => `${esc(c.nome)} (${fInt(c.ausentes)})`).join(', ') || 'nenhuma'}</td></tr>`;
+  const tip = META.iptu_tipologias.map(t => `${esc(t.tipologia)} ${fInt(t.n)}`).join(' · ');
+  const boIA = cg.barra_olimpica_neighbourhood_ia.map(r => `${esc(r.neighbourhood)} (${fInt(r.n)})`).join(', ');
+  $('met').innerHTML = `
+  <div class="panel wide"><h3>Fontes e datas de referência</h3><div class="scroll"><table><thead><tr><th>Base</th><th>Referência</th><th>Unidade</th><th>Uso aqui</th></tr></thead><tbody>
+    <tr><td>Inside Airbnb — listings (resumo)</td><td>${esc(perLabel(S.periodo))}; última avaliação registrada em ${esc((META.periodos.find(p => p.id === S.periodo) || {}).ultima_review || '')}</td><td>anúncio (id)</td><td>Contagem de anúncios por tipo e localização</td></tr>
+    <tr><td>Censo 2022/2010 — População e domicílios por bairro (Data.Rio/IPP, preliminar)</td><td>Censo IBGE 2022 (ago/2022); ocupados 2010</td><td>bairro (codbairro)</td><td>Domicílios totais, particulares, coletivos, ocupados</td></tr>
+    <tr><td>IPTU — Imóveis tributados como residencial por logradouro</td><td>Exercício 2026</td><td>logradouro × bairro × tipologia</td><td>Unidades residenciais (casa + apartamento)</td></tr>
+    <tr><td>Limite de Bairros (IPP) + Barra Olímpica (IPP, 2017)</td><td>Malha compatível com o Censo 2022</td><td>polígono</td><td>Atribuição geográfica e mapa</td></tr></tbody></table></div>
+    <p style="margin-top:10px">As bases têm datas distintas (2022, 2026 e set/2026). As razões combinam estoque domiciliar de 2022 ou 2026 com anúncios de set/2026.</p></div>
+  <div class="panel"><h3>Padronização geográfica</h3>
+    <p>Todos os cruzamentos usam o <code>codbairro</code> de 3 dígitos do IPP (165 bairros, a mesma divisão do Censo). O IPTU traz o código em <code>cb_imovel</code>; o Censo, em <code>codbairro</code>.</p>
+    <p>A malha oficial disponível tinha 164 polígonos, anterior à criação da Barra Olímpica. O polígono da Barra Olímpica (IPP) foi recortado de Jacarepaguá, Camorim e Barra da Tijuca; as áreas resultantes diferem no máximo ${fDec(cg.max_dif_area_pct, 2)}% do <code>Shape_Area</code> do Censo.</p>
+    <p>Cada anúncio foi atribuído ao bairro pela coordenada (ponto no polígono, SIRGAS 2000 / UTM 23S), e não pelo campo <code>neighbourhood</code> do Inside Airbnb, que usa a malha antiga e nunca registra “Barra Olímpica”. ${fInt(pp0.n)} anúncios atribuídos, ${fInt(pp0.por_proximidade)} por proximidade (até 300 m) e ${fInt(pp0.fora)} fora do município. Concordância com o campo original: ${fDec(pp0.concord * 100, 1)}%. Os ${fInt(d3.sum(cg.barra_olimpica_neighbourhood_ia, r => r.n))} anúncios na Barra Olímpica vinham rotulados como ${boIA}.</p></div>
+  <div class="panel"><h3>Fórmulas</h3>
+    <div class="formula">% inteiras / IBGE = anúncios <i>Entire home/apt</i> ÷ <code>Total_de_domicilios_2022</code></div>
+    <div class="formula">% inteiras / IPTU = anúncios <i>Entire home/apt</i> ÷ unidades IPTU com tipologia CASA ou APARTAMENTO</div>
+    <div class="formula">% desocupados = (<code>Total_DP_2022</code> − <code>Total_DP_Ocup_2022</code>) ÷ <code>Total_DP_2022</code></div>
+    <div class="formula">Δ vs média (p.p.) = indicador do bairro − indicador do município (razão dos totais, não média simples dos bairros)</div>
+    <p>Variação dos ocupados = <code>Total_DP_Ocup_2022</code> ÷ <code>Total_DP_Ocup_2010</code> − 1. A média municipal do IPTU considera só os bairros com registro no cadastro.</p></div>
+  <div class="panel"><h3>Domicílios desocupados: o que entra</h3>
+    <p>No Censo, domicílios particulares <b>não ocupados</b> somam os <b>vagos</b> e os de <b>uso ocasional</b> (veraneio, fim de semana etc.). A base fornecida só traz o total de particulares e o de ocupados: <b>não há coluna que separe vagos de uso ocasional</b>, por isso o indicador mostra os dois juntos. A separação exige a tabela do Censo 2022 por espécie de domicílio, que não está entre os arquivos.</p>
+    <p>Domicílios coletivos (<code>Total_DC</code>, ${fInt(d3.sum(B, b => b.dc))} na cidade) entram no total do IBGE, mas não no cálculo de desocupados.</p>
+    <p>Não existe total de domicílios de 2010 na base, então não é possível calcular a variação dos desocupados desde 2010.</p></div>
+  <div class="panel"><h3>Classificação dos anúncios e do IPTU</h3>
+    <p><b>Unidade inteira</b> = <code>room_type</code> “Entire home/apt”. Outros tipos: “Private room”, “Shared room” e “Hotel room”. Mantidos todos os anúncios do arquivo, sem filtro de disponibilidade ou avaliações.</p>
+    <p><b>IPTU</b>: todas as linhas são <code>tributacao = R</code>. Contam como domicílio só CASA e APARTAMENTO. Ficam de fora APART-HOTEL, SALA, ESPECIAL, VAGA DE GARAGEM, LOJA e outras tipologias residenciais que não são moradia. Totais por tipologia: ${tip}.</p>
+    <p>Sem registro no IPTU: ${META.bairros_sem_iptu.map(esc).join(', ')} (aparecem hachurados).</p></div>
+  <div class="panel wide"><h3>Qualidade dos dados de origem</h3><div class="scroll"><table><thead><tr><th>Base</th><th>Linhas</th><th>Identificador único</th><th>Duplicados</th><th>Colunas com ausentes (qtd.)</th></tr></thead><tbody>${q.map(qrow).join('')}</tbody></table></div>
+    <p style="margin-top:10px">Nos listings, <code>neighbourhood_group</code> e <code>license</code> estão 100% vazios; <code>price</code> falta em parte dos anúncios e não é usado. No Censo, <code>Total_DP_2022 + Total_DC = Total_de_domicilios_2022</code> em todos os bairros. O bairro Gericinó tem população alta (unidades prisionais) e poucos domicílios.</p></div>
+  <div class="panel wide"><h3>Limitações e leitura responsável</h3><ul>
+    <li><b>Os percentuais são uma razão, não uma medida de impacto.</b> Um anúncio de unidade inteira não é necessariamente um imóvel retirado do mercado residencial: ele pode estar ocupado pelo próprio dono parte do ano, ficar pouco tempo disponível, ser anunciado em mais de uma plataforma ou estar inativo. Os indicadores comparam anúncios identificados com o estoque domiciliar e não comprovam efeito causal sobre a oferta de moradia.</li>
+    <li>O IPTU cobre o cadastro formal: em favelas e áreas de ocupação informal o número de unidades é muito menor que o do Censo, o que eleva a razão sobre o IPTU (por exemplo Vidigal, Lapa e Grumari). Use as duas razões juntas.</li>
+    <li>Bairros com poucos domicílios (Joá, Grumari, Camorim) têm percentuais instáveis; por isso os rankings percentuais filtram, por padrão, bairros com menos de 1.000 domicílios.</li>
+    <li>O Airbnb desloca a coordenada publicada em até ~150 m. Anúncios perto de divisas podem cair no bairro vizinho.</li>
+    <li>O Censo 2022 usado aqui é preliminar (Data.Rio) e foi feito quatro anos antes dos anúncios.</li></ul></div>
+  <div class="panel wide"><h3>Arquitetura e atualização</h3>
+    <p>Um pipeline em Python carrega as três bases num banco DuckDB (<code>data/airbnb_rio.duckdb</code>): tabelas <code>dim_bairro</code>, <code>censo</code>, <code>iptu_logradouro</code> e <code>listings</code> (com coluna <code>periodo</code>), índices em <code>(periodo, codbairro, room_type)</code> e <code>(cb_imovel, tipologia)</code>, e as visões <code>iptu_bairro</code>, <code>anuncios_bairro</code> e <code>agg_bairro</code>. As agregações são feitas no banco; o navegador recebe ~50 KB de indicadores por bairro, ~120 KB de geometria (TopoJSON simplificado sem lacunas entre bairros) e, depois do primeiro desenho, os pontos (~800 KB, quantizados). Cada arquivo é pedido uma vez e fica em cache, então trocar de visualização ou filtro não baixa nada de novo.</p>
+    <p>Componentes de interface adaptados de <a href="https://reactbits.dev">React Bits</a> (© David Haz; inclui FadeContent e SplitText) e <a href="https://animate-ui.com">Animate UI</a> (© Elliot Sutton; inclui Navigation Menu), licença MIT + Commons Clause. Ícones no traço do <a href="https://feathericons.com">Feather</a> (MIT).</p>
+    <p>Para incluir outro mês, salve <code>listings_AAAA-MM.csv</code> em <code>data/raw/listings/</code> e rode <code>python pipeline/build.py</code>. O mês entra como novo período, no seletor de período e nas exportações, sem alterar a análise principal de ${esc(perLabel(META.periodo_principal))}.</p></div>`;
+  UI.accordion($('met'), [0, 2, 3, 6]);
+}
+
+/* ------------------------------------------------------------ filtros */
+function renderAll() { renderKPIs(); renderMap(); renderRanks(); renderTable(); renderScatter(); if (!$('comparador').hidden) renderCmp(); }
+function setupFilters() {
+  $('fPer').innerHTML = META.periodos.map(p => `<option value="${esc(p.id)}">${esc(perLabel(p.id))}</option>`).join('');
+  $('fPer').value = S.periodo; $('fPer').disabled = META.periodos.length < 2;
+  $('fPer').onchange = async e => { S.periodo = e.target.value; derive(); PTS = null; px = null; renderAll(); loadPoints(); };
+  $('fTipo').innerHTML = TIPOS.map(([l], i) => `<button type="button" class="chip" data-t="${i}" aria-pressed="true"><svg class="ck" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.6 2.6L10 3.4"/></svg>${l}</button>`).join('');
+  $('fTipo').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; const t = +c.dataset.t;
+    if (S.tipos.has(t) && S.tipos.size === 1) { toast('Mantenha ao menos um tipo selecionado.'); return; }
+    S.tipos.has(t) ? S.tipos.delete(t) : S.tipos.add(t); c.setAttribute('aria-pressed', S.tipos.has(t)); derive(); renderKPIs(); renderLegend(); queueDraw(); };
+  $('fAP').innerHTML += Object.entries(AP).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  $('fAP').onchange = e => { S.ap = +e.target.value; if (S.foco && !inZone(byCod.get(S.foco))) S.foco = null; renderAll(); zoomToBounds(S.ap ? FEAT.filter(f => f.b.ap === S.ap) : FEAT); };
+  $('dlB').innerHTML = B.slice().sort((a, b) => a.nome.localeCompare(b.nome, 'pt')).map(b => `<option value="${esc(b.nome)}"></option>`).join('');
+  $('fB').onchange = e => { const v = e.target.value.trim().toLowerCase(); const b = B.find(x => x.nome.toLowerCase() === v);
+    if (!v) { S.foco = null; renderAll(); return; } if (!b) { toast('Bairro não encontrado.'); return; }
+    S.foco = b.codbairro; if (!inZone(b)) { S.ap = 0; $('fAP').value = 0; } renderAll(); zoomToBounds(FEAT.filter(f => f.b.codbairro === b.codbairro)); };
+  $('fReset').onclick = () => { S.tipos = new Set([0, 1, 2, 3]); S.ap = 0; S.foco = null; $('fAP').value = 0; $('fB').value = ''; $('fTipo').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'true')); derive(); renderAll(); svgTop.transition().duration(600).call(zoom.transform, d3.zoomIdentity); };
+}
+function setSub() {
+  const m = MODES[S.mode];
+  if (m.kind === 'pts') tabs($('tabSub'), [['pontos', 'Pontos'], ['calor', 'Mapa de calor']], S.layer, v => { S.layer = v; renderLegend(); queueDraw(); });
+  else tabs($('tabSub'), [['pct', 'Percentual'], ['abs', 'Absoluto'], ['d', 'Δ vs média (p.p.)']], S.valor, v => { S.valor = v; renderMap(); });
+}
+tabs($('tabMode'), Object.entries(MODES).map(([k, m]) => [k, m.label]), S.mode, v => { const was = MODES[S.mode].kind; S.mode = v; if (MODES[v].kind !== was) setSub(); renderMap(); });
+tabs($('tabAn'), [['rank', 'Rankings'], ['disp', 'Dispersão'], ['tab', 'Bairros vs média']], 'rank', v => { $('pRank').hidden = v !== 'rank'; $('pDisp').hidden = v !== 'disp'; $('pTab').hidden = v !== 'tab'; S.an = v; if (v === 'disp') renderScatter(); });
+
+/* ------------------------------------------------------------ carregamento progressivo */
+async function loadPoints() {
+  const per = S.periodo, file = (META.periodos.find(p => p.id === per) || {}).arquivo_pontos; if (!file) return;
+  $('pill').hidden = false; UI.shimmer($('pill').lastElementChild, 'Carregando 48 mil anúncios…');
+  try { const d = await load('data/' + file); if (S.periodo !== per) return; PTS = d; projectPoints(); $('pill').hidden = true; renderLegend(); queueDraw(); }
+  catch (e) { UI.plain($('pill').lastElementChild, 'Não foi possível carregar os pontos.'); $('pill').firstElementChild.hidden = true; }
+}
+async function start() {
+  try {
+    const [bj, topo, meta] = await Promise.all([load('data/bairros.json'), load('data/bairros.topo.json'), load('data/meta.json')]);
+    RAW = bj; META = meta; AP = bj.ap_nomes; S.periodo = meta.periodo_principal;
+    B = bj.bairros.map(b => ({...b, ap: +b.ap})); byCod = new Map(B.map(b => [b.codbairro, b]));
+    derive(); renderLede(); setupFilters(); setSub(); initMap(topo); $('pill').hidden = true; renderAll(); renderMet(); syncSel();
+    requestAnimationFrame(() => setTimeout(loadPoints, 0));
+  } catch (e) { $('lede').textContent = 'Não foi possível carregar os dados. Recarregue a página.'; UI.plain($('pill').lastElementChild, 'Erro ao carregar o mapa.'); console.error(e); }
+}
+const mo = new MutationObserver(() => { lut = null; if (B.length) { renderMap(); renderScatter(); } });
+mo.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { lut = null; if (B.length) { renderMap(); renderScatter(); } });
+/* ThemeToggler (Animate UI): troca de tema com revelação circular a partir do botão */
+(() => {
+  const root = document.documentElement, btn = $('thm');
+  try { const t = localStorage.getItem('tema'); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
+  const sync = () => { const d = isDark(); btn.classList.toggle('dk', d); btn.setAttribute('aria-label', d ? 'Ativar tema claro' : 'Ativar tema escuro'); btn.title = btn.getAttribute('aria-label'); };
+  sync(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sync);
+  new MutationObserver(sync).observe(root, {attributes: true, attributeFilter: ['data-theme']});
+  btn.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    const apply = () => { root.dataset.theme = next; sync(); try { localStorage.setItem('tema', next); } catch (e) {} };
+    if (!document.startViewTransition || reduced) { apply(); return; }
+    const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(apply).ready.then(() => root.animate({clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`]}, {duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)'})).catch(() => {});
+  });
+})();
+const goSec = id => { const el = $(id); if (el && !el.hidden) el.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); };
+const NAV = UI.navMenu($('tb'), {
+  mapa: () => [['total', 'Todos os anúncios, por tipo'], ['inteiras', 'Só unidades inteiras'], ['ibge', '% sobre domicílios do Censo 2022'], ['iptu', '% sobre o cadastro do IPTU'], ['desoc', 'Vagos e de uso ocasional']]
+    .map(([k, d]) => ({t: MODES[k].label, d, go: () => { $('tabMode').querySelector(`[data-v="${k}"]`)?.click(); goSec('mapa'); }})),
+  analises: () => [['rank', 'Rankings', 'Top 10 de cada indicador'], ['disp', 'Dispersão', 'Inteiras / IBGE × desocupados'], ['tab', 'Bairros vs média', 'Diferença em p.p. por bairro']]
+    .map(([k, t, d]) => ({t, d, go: () => { $('tabAn').querySelector(`[data-v="${k}"]`)?.click(); goSec('analises'); }})),
+  metodologia: () => [...document.querySelectorAll('#met > *')].filter(p => p.querySelector(':scope > .acc-h')).map(p => ({t: p.querySelector(':scope > .acc-h span').textContent,
+    go: () => { if (!p.classList.contains('open')) p.querySelector(':scope > .acc-h').click(); p.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); }}))
+});
+const DG = UI.dotGrid($('hd'), $('dots'), dotCols());
+function dotCols() { return isDark() ? {base: '#1D3A5F', active: '#08E0E9'} : {base: '#D3DDEA', active: '#02B2EA'}; }
+const recolorDots = () => { const c = dotCols(); DG.colors(c.base, c.active); };
+new MutationObserver(recolorDots).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolorDots);
+UI.blurText(document.querySelector('.hd h1'));
+UI.glowBorder([...document.querySelectorAll('#kpis .kpi')]);
+UI.fadeContent($('kpis'), {effect: 'mist', duration: 1.8, stagger: 0.1, trigger: 'mount'});
+document.querySelectorAll('main > .sec').forEach(sc => UI.fadeContent(sc, {effect: 'mist', duration: 1.8, ease: 'power2.out', stagger: 0.1, threshold: 0.1}));
+document.querySelectorAll('.sec-hd').forEach(hd => {
+  const h = hd.querySelector('h2'), p = hd.querySelector('p');
+  if (h) UI.splitText(h, {splitType: 'chars', delay: 35, duration: 1.25, at: hd});
+  if (p) UI.splitText(p, {splitType: 'words', delay: 28, duration: 1, y: 18, at: hd});
+});
+UI.shimmer($('lede'), 'Carregando os dados…');
+UI.shimmer($('pill').lastElementChild, 'Carregando mapa…');
+start();
+}
+</script>

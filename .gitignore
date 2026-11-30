@@ -40,3 +40,7 @@ Thumbs.db
 .vscode/
 .idea/
 ~$*
+
+# Bases brutas e banco local do pipeline (ficam fora do repositório)
+data/
+*.duckdb
