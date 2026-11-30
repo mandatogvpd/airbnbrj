@@ -161,12 +161,92 @@ tbody tr:nth-child(even){background:var(--surface2)}
 tbody tr{cursor:pointer}tbody tr:hover{background:color-mix(in srgb,var(--sky) 14%,transparent)}
 tbody tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--cyan);font-weight:700}
 td.pos{color:var(--strong);font-weight:700}td.neg{color:var(--muted)}
-.met{display:flex;flex-direction:column;gap:10px}
-.met .panel{padding:0;font-size:14px;overflow:hidden}
-.met p,.met li{margin:0 0 8px;line-height:1.6}.met ul{padding-left:18px;margin:0}
-.met code{font-size:12.5px;background:var(--surface2);padding:1px 5px;border-radius:4px}
-.formula{background:var(--surface2);border-left:4px solid var(--sky);padding:8px 12px;border-radius:0 8px 8px 0;margin:6px 0 10px;font-size:13.5px}
-.met table{font-size:12.5px}.met th{position:static;cursor:default}.met td,.met th{white-space:normal;text-align:left;vertical-align:top}.met td:nth-child(n+2){min-width:9em}
+/* metodologia: leitura longa com índice fixo, régua e glossário (referência: estudoairbnb.macape.dev/metodo) */
+.met-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:28px 48px;align-items:end;padding:10px 0 34px;border-bottom:1px solid var(--line);margin-bottom:34px}
+.met-hero .sec-hd{display:block;margin:0}
+.eyebrow{display:block;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:14px}
+.met-hero h2{font-size:clamp(34px,4.6vw,64px);line-height:1.02;letter-spacing:-.035em;color:var(--strong);margin:0;max-width:14ch}
+.met-hero .sec-hd p{font-size:clamp(16px,1.35vw,19px);line-height:1.55;color:var(--ink);margin-top:26px;max-width:46ch}
+.mfig{position:relative;background:var(--surface);border:1px solid var(--line);padding:clamp(16px,2vw,24px);display:grid;gap:12px;margin:26px 0 30px}
+.mfig::before,.mfig::after,.mfig>.mx::before,.mfig>.mx::after{content:"+";position:absolute;font:400 14px/1 Comfortaa,sans-serif;color:var(--muted);pointer-events:none}
+.mfig::before{top:-8px;left:-5px}.mfig::after{top:-8px;right:-5px}.mfig>.mx::before{bottom:-7px;left:-5px}.mfig>.mx::after{bottom:-7px;right:-5px}
+.mfig-t{font-size:16.5px;font-weight:700;color:var(--strong);line-height:1.3}
+.mfig-how{font-size:13.5px;color:var(--muted);line-height:1.55;max-width:72ch}.mfig-how b{color:var(--ink)}
+.mfig-src{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;font-weight:300}
+.mfig svg{display:block;width:100%;height:auto;overflow:visible}
+.mfig .scroll table{font-size:12.5px}.mfig th{position:static;cursor:default}.mfig td,.mfig th{white-space:normal;text-align:left;vertical-align:top}.mfig td:nth-child(n+2){min-width:9em}.mfig tbody tr{cursor:default}
+.hv{margin:0}
+.hv-lb{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.hv .ax{stroke:var(--line);stroke-width:1.5}.hv .tk text,.hv .yr{fill:var(--muted);font-size:11px}
+.hv .span{stroke:var(--accent);stroke-width:3;stroke-linecap:round}
+.hv .mk circle{fill:var(--surface);stroke:var(--accent);stroke-width:2.5}.hv .mk.hot circle{fill:var(--cyan);stroke:var(--strong)}
+.hv .mk text{fill:var(--ink);font-size:12px;font-weight:700}.hv .mk .sm{fill:var(--muted);font-weight:400;font-size:11px}
+.hv .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.6s cubic-bezier(.16,1,.3,1) .2s}
+.hv .mk{opacity:0;transform:translateY(6px);transition:opacity .5s,transform .7s var(--spring)}
+.hv.on .draw{stroke-dashoffset:0}.hv.on .mk{opacity:1;transform:none}
+.met{display:grid;grid-template-columns:minmax(0,1fr);gap:28px 40px;align-items:start}
+.met-idx ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.met-idx a{display:inline-flex;gap:8px;align-items:baseline;padding:7px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted);text-decoration:none;background:var(--surface);transition:color .3s,border-color .3s}
+.met-idx a b{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.met-idx a:hover,.met-idx a[aria-current=true]{color:var(--strong);border-color:var(--accent)}
+.met-idx a:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.met-idx i{display:none}
+.met-body{max-width:72ch;font-size:16px;line-height:1.7}
+.met-body>section{scroll-margin-top:96px;padding-bottom:30px}
+.met-body>section+section{padding-top:14px}
+.met-body h3{font-size:clamp(25px,2.4vw,34px);line-height:1.08;letter-spacing:-.03em;font-weight:700;color:var(--strong);margin:0 0 18px}
+.met-body h3 small{display:block;font-size:11.5px;letter-spacing:.16em;color:var(--accent);margin-bottom:10px;font-weight:700;font-variant-numeric:tabular-nums}
+.met-body p{margin:0}.met-body p+p,.met-body p+ul,.met-body ul+p,.met-body .fml+p{margin-top:1em}
+.met-body ul{display:grid;gap:.55em;padding-left:1.15em;margin:0}.met-body li::marker{color:var(--accent)}
+.met-body b{color:var(--strong)}
+.met-body code{font-size:13px;background:var(--surface2);padding:1px 6px;border-radius:4px;word-break:break-word}
+.fml{display:grid;margin:4px 0 0;border-top:1px solid var(--line)}
+.fml>div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:4px 18px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.55}
+.fml dt{font-weight:700;color:var(--strong)}.fml dd{margin:0}
+.mlink{color:var(--strong);text-decoration:none;background:linear-gradient(color-mix(in srgb,var(--sky) 22%,transparent) 0 0) left bottom/100% 1px no-repeat,linear-gradient(currentColor 0 0) left bottom/100% 1px no-repeat;padding-bottom:1px;transition:background-size .4s cubic-bezier(.165,.84,.44,1)}
+.mlink:hover,.mlink:focus-visible{background-size:100% .55em,100% 1px}
+.termo{position:relative;display:inline}
+.termo-b{display:inline;font:inherit;color:inherit;padding:3px 1px;cursor:help;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(color-mix(in srgb,var(--sky) 18%,transparent) 0 0) left bottom/100% 0 no-repeat,radial-gradient(circle,var(--sky) .9px,transparent 1.2px) left bottom/4px 2px repeat-x;transition:background-size .4s cubic-bezier(.85,0,.15,1)}
+.termo-b:hover,.termo-b:focus-visible,.termo.open .termo-b{background-size:100% 100%,4px 2px;outline:0}
+.termo-p{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:min(20rem,80vw);background:var(--strong);color:var(--bg);border-radius:6px;padding:12px 14px;font-size:13.5px;font-weight:400;line-height:1.5;box-shadow:0 8px 28px rgba(13,53,103,.28);display:none}
+.termo-p b{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-bottom:4px;color:inherit}
+.termo.open .termo-p{display:block;animation:popIn .4s cubic-bezier(.16,1,.3,1)}
+.termo.right .termo-p{left:auto;right:0}
+@keyframes popIn{from{opacity:0;transform:translateY(-4px) scale(.97)}}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.seg button{position:relative;isolation:isolate;overflow:clip;border:0;background:none;border-radius:6px;min-height:34px;padding:6px 12px;font-size:13px;color:var(--muted);cursor:pointer;transition:color .3s,background-color .3s}
+.seg button::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--sky);transform:translateY(101%);transition:transform .5s cubic-bezier(.85,0,.15,1)}
+.seg button:not([aria-pressed=true]):hover,.seg button:not([aria-pressed=true]):focus-visible{color:#fff;outline:0}
+.seg button:not([aria-pressed=true]):hover::before,.seg button:not([aria-pressed=true]):focus-visible::before{transform:none}
+.seg button[aria-pressed=true]{background:var(--pressed);color:var(--on-pressed);font-weight:700}
+.seg-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;color:var(--muted)}
+.dn .gl line{stroke:var(--line)}.dn .gl text{fill:var(--muted);font-size:11px}
+.dn .bar{transition:width .7s var(--spring)}.dn .avg{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3}
+.dn .lb{fill:var(--ink);font-size:13px}.dn .lb tspan.v{font-weight:700;fill:var(--strong)}.dn .ln{fill:var(--muted);font-size:11.5px}
+.dn-num{font-size:14px;color:var(--ink)}.dn-num b{color:var(--strong);font-size:18px}
+.met-rg{display:none;position:sticky;top:96px}
+.regua{display:grid;gap:12px}
+.regua .hv-lb{display:block}
+.regua-t{font-size:15px;font-weight:700;color:var(--strong);line-height:1.25}
+.regua svg{display:block;width:100%;height:auto;overflow:visible}
+.regua .ax{stroke:var(--line)}.regua .tk line{stroke:var(--muted)}.regua .tk text{fill:var(--muted);font-size:10.5px;font-variant-numeric:tabular-nums}
+.regua .bz{stroke:var(--accent);stroke-width:1.5;opacity:.45;transition:opacity .2s,stroke-width .2s}
+.regua .bz:hover,.regua .bz.on{opacity:1;stroke-width:3}
+.regua .city{stroke:var(--cyan);stroke-width:3;stroke-linecap:round}
+.regua .rl{fill:var(--strong);font-size:11.5px;font-weight:700}.regua .rs{fill:var(--muted);font-size:10.5px}
+.regua-n{font-size:12.5px;color:var(--muted);line-height:1.5}.regua-n b{color:var(--strong)}
+@media(min-width:900px){
+  .met{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+  .met-idx{position:sticky;top:96px;padding-top:4px}
+  .met-idx ol{display:grid;gap:2px}
+  .met-idx a{display:grid;grid-template-columns:2.1em 1fr;position:relative;padding:9px 0;border:0;border-radius:0;background:none;line-height:1.3}
+  .met-idx a::after{content:"";position:absolute;left:2.6em;right:0;bottom:0;height:1px;background:var(--line)}
+  .met-idx a i{display:block;position:absolute;left:2.6em;right:0;bottom:0;height:2px;background:var(--accent);transform:scaleX(var(--p,0));transform-origin:0;z-index:1}
+  .met-idx a span{transition:translate .4s cubic-bezier(.16,1,.3,1)}
+  .met-idx a:hover span{translate:4px}
+}
+@media(min-width:1240px){.met{grid-template-columns:minmax(0,220px) minmax(0,1fr) 230px}.met-rg{display:block}}
+@media(max-width:900px){.met-hero{grid-template-columns:minmax(0,1fr)}.fml>div{grid-template-columns:minmax(0,1fr)}}
 .wide{grid-column:1/-1}
 .callout{background:var(--surface2);border-left:4px solid var(--sky);padding:12px 16px;border-radius:0 8px 8px 0;font-size:14px;margin-top:14px}
 .empty{padding:28px;text-align:center;color:var(--muted);font-size:14px}
@@ -218,7 +298,7 @@ footer small{color:var(--muted);font-size:12px}
 .nm-l:focus-visible{outline:2px solid var(--sky);outline-offset:-2px}
 .nm-lhl{position:absolute;z-index:0;top:0;border-radius:8px;background:var(--surface2);opacity:0;transition:opacity .2s ease}
 .nm-lhl.on{opacity:1}
-.sec,#kpis,.met>.panel{scroll-margin-top:84px}
+.sec,#kpis{scroll-margin-top:84px}
 .sn{display:inline-flex;align-items:baseline}
 .sn .rl{position:relative;display:inline-block;width:1ch;overflow:hidden;line-height:1.15}
 .sn .rl>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform}
@@ -254,7 +334,7 @@ footer small{color:var(--muted);font-size:12px}
 .acc-b>div{overflow:hidden}
 .acc-in{padding:0 18px 16px}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.cmp-bars{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}.aside{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mapbox{border-bottom-left-radius:0}.rk-grid,.met{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}.aside{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mapbox{border-bottom-left-radius:0}.rk-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.thm{width:34px;height:34px;margin:0 0 4px -4px}.logo .l1{font-size:18px}.logo .l2{font-size:7.6px}.tb-in{gap:10px;min-height:56px}.nm-t{width:2.6rem;padding-bottom:10px}.nm-t span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.nm-t svg{width:21px;height:21px}.nm-hl{top:8px;bottom:11px}.nm-c{grid-template-columns:repeat(var(--cols),min(230px,calc((100vw - 52px)/var(--cols))))}.hd{padding-top:22px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .kpi:first-child{grid-column:1/-1}.aside{grid-template-columns:minmax(0,1fr)}.cmp-bars{grid-template-columns:minmax(0,1fr)}input[type=search]{width:100%}.fg{width:100%}.rk-row{grid-template-columns:1.4em minmax(0,8em) minmax(0,1fr) auto}.rk-row .vl small{display:none}.hd-src{text-align:left}.tip{width:250px}table{font-size:12.5px}th,td{padding:6px 6px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -353,8 +433,15 @@ footer small{color:var(--muted);font-size:12px}
   </section>
 
   <section class="sec" id="metodologia">
-    <div class="sec-hd"><div><h2>Metodologia</h2><p>Fontes, datas de referência, tratamentos, fórmulas e limites de cada indicador.</p></div></div>
-    <div class="met" id="met"></div>
+    <div class="met-hero">
+      <div class="sec-hd"><div><span class="eyebrow">Metodologia</span><h2>Como o painel foi feito</h2><p>De onde vêm os números, como os anúncios foram ligados aos bairros, o que cada percentual mede e o que ele não consegue dizer.</p></div></div>
+      <figure class="mfig hv" id="metHv"><span class="mx" aria-hidden="true"></span><span class="hv-lb">As datas das bases</span><svg id="hvSvg" viewBox="0 0 520 200" role="img" aria-label="Linha do tempo das bases: Censo 2010, Censo 2022, IPTU 2026 e anúncios de setembro de 2026."></svg><figcaption class="mfig-src" id="hvCap"></figcaption></figure>
+    </div>
+    <div class="met" id="met">
+      <nav class="met-idx" aria-label="Seções da metodologia"><ol id="metIdx"></ol></nav>
+      <div class="met-body" id="metBody"></div>
+      <div class="met-rg"><aside class="regua" id="metRg" aria-label="Régua do indicador principal"></aside></div>
+    </div>
   </section>
 </main>
 
@@ -809,56 +896,167 @@ document.addEventListener('click', e => {
 /* ------------------------------------------------------------ metodologia */
 const perLabel = p => { if (!p) return ''; const [y, m] = p.split('-'); return ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][+m - 1] + '/' + y; };
 function renderMet() {
-  const q = META.qualidade, cg = META.conferencia_geo, pp0 = cg.por_periodo.find(p => p.periodo === S.periodo) || cg.por_periodo[0];
-  const qrow = b => `<tr><td>${esc(b.base)}</td><td>${fInt(b.linhas)}</td><td>${esc((b.chave || []).join(' + '))}</td><td>${fInt(b.duplicados_chave)}</td><td style="text-align:left;white-space:normal">${b.colunas.filter(c => c.ausentes).map(c => `${esc(c.nome)} (${fInt(c.ausentes)})`).join(', ') || 'nenhuma'}</td></tr>`;
+  const q = META.qualidade, cg = META.conferencia_geo, pp0 = cg.por_periodo.find(p => p.periodo === S.periodo) || cg.por_periodo[0], per = perLabel(S.periodo);
+  const qrow = b => `<tr><td>${esc(b.base)}</td><td>${fInt(b.linhas)}</td><td>${esc((b.chave || []).join(' + '))}</td><td>${fInt(b.duplicados_chave)}</td><td>${b.colunas.filter(c => c.ausentes).map(c => `${esc(c.nome)} (${fInt(c.ausentes)})`).join(', ') || 'nenhuma'}</td></tr>`;
   const tip = META.iptu_tipologias.map(t => `${esc(t.tipologia)} ${fInt(t.n)}`).join(' · ');
   const boIA = cg.barra_olimpica_neighbourhood_ia.map(r => `${esc(r.neighbourhood)} (${fInt(r.n)})`).join(', ');
-  $('met').innerHTML = `
-  <div class="panel wide"><h3>Fontes e datas de referência</h3><div class="scroll"><table><thead><tr><th>Base</th><th>Referência</th><th>Unidade</th><th>Uso aqui</th></tr></thead><tbody>
-    <tr><td>Inside Airbnb — listings (resumo)</td><td>${esc(perLabel(S.periodo))}; última avaliação registrada em ${esc((META.periodos.find(p => p.id === S.periodo) || {}).ultima_review || '')}</td><td>anúncio (id)</td><td>Contagem de anúncios por tipo e localização</td></tr>
-    <tr><td>Censo 2022/2010 — População e domicílios por bairro (Data.Rio/IPP, preliminar)</td><td>Censo IBGE 2022 (ago/2022); ocupados 2010</td><td>bairro (codbairro)</td><td>Domicílios totais, particulares, coletivos, ocupados</td></tr>
-    <tr><td>IPTU — Imóveis tributados como residencial por logradouro</td><td>Exercício 2026</td><td>logradouro × bairro × tipologia</td><td>Unidades residenciais (casa + apartamento)</td></tr>
-    <tr><td>Limite de Bairros (IPP) + Barra Olímpica (IPP, 2017)</td><td>Malha compatível com o Censo 2022</td><td>polígono</td><td>Atribuição geográfica e mapa</td></tr></tbody></table></div>
-    <p style="margin-top:10px">As bases têm datas distintas (2022, 2026 e set/2026). As razões combinam estoque domiciliar de 2022 ou 2026 com anúncios de set/2026.</p></div>
-  <div class="panel"><h3>Padronização geográfica</h3>
-    <p>Todos os cruzamentos usam o <code>codbairro</code> de 3 dígitos do IPP (165 bairros, a mesma divisão do Censo). O IPTU traz o código em <code>cb_imovel</code>; o Censo, em <code>codbairro</code>.</p>
-    <p>A malha oficial disponível tinha 164 polígonos, anterior à criação da Barra Olímpica. O polígono da Barra Olímpica (IPP) foi recortado de Jacarepaguá, Camorim e Barra da Tijuca; as áreas resultantes diferem no máximo ${fDec(cg.max_dif_area_pct, 2)}% do <code>Shape_Area</code> do Censo.</p>
-    <p>Cada anúncio foi atribuído ao bairro pela coordenada (ponto no polígono, SIRGAS 2000 / UTM 23S), e não pelo campo <code>neighbourhood</code> do Inside Airbnb, que usa a malha antiga e nunca registra “Barra Olímpica”. ${fInt(pp0.n)} anúncios atribuídos, ${fInt(pp0.por_proximidade)} por proximidade (até 300 m) e ${fInt(pp0.fora)} fora do município. Concordância com o campo original: ${fDec(pp0.concord * 100, 1)}%. Os ${fInt(d3.sum(cg.barra_olimpica_neighbourhood_ia, r => r.n))} anúncios na Barra Olímpica vinham rotulados como ${boIA}.</p></div>
-  <div class="panel"><h3>Fórmulas</h3>
-    <div class="formula">% inteiras / IBGE = anúncios <i>Entire home/apt</i> ÷ <code>Total_de_domicilios_2022</code></div>
-    <div class="formula">% inteiras / IPTU = anúncios <i>Entire home/apt</i> ÷ unidades IPTU com tipologia CASA ou APARTAMENTO</div>
-    <div class="formula">% desocupados = (<code>Total_DP_2022</code> − <code>Total_DP_Ocup_2022</code>) ÷ <code>Total_DP_2022</code></div>
-    <div class="formula">Δ vs média (p.p.) = indicador do bairro − indicador do município (razão dos totais, não média simples dos bairros)</div>
-    <p>Variação dos ocupados = <code>Total_DP_Ocup_2022</code> ÷ <code>Total_DP_Ocup_2010</code> − 1. A média municipal do IPTU considera só os bairros com registro no cadastro.</p></div>
-  <div class="panel"><h3>Domicílios desocupados: o que entra</h3>
-    <p>No Censo, domicílios particulares <b>não ocupados</b> somam os <b>vagos</b> e os de <b>uso ocasional</b> (veraneio, fim de semana etc.). A base fornecida só traz o total de particulares e o de ocupados: <b>não há coluna que separe vagos de uso ocasional</b>, por isso o indicador mostra os dois juntos. A separação exige a tabela do Censo 2022 por espécie de domicílio, que não está entre os arquivos.</p>
-    <p>Domicílios coletivos (<code>Total_DC</code>, ${fInt(d3.sum(B, b => b.dc))} na cidade) entram no total do IBGE, mas não no cálculo de desocupados.</p>
-    <p>Não existe total de domicílios de 2010 na base, então não é possível calcular a variação dos desocupados desde 2010.</p></div>
-  <div class="panel"><h3>Classificação dos anúncios e do IPTU</h3>
-    <p><b>Unidade inteira</b> = <code>room_type</code> “Entire home/apt”. Outros tipos: “Private room”, “Shared room” e “Hotel room”. Mantidos todos os anúncios do arquivo, sem filtro de disponibilidade ou avaliações.</p>
-    <p><b>IPTU</b>: todas as linhas são <code>tributacao = R</code>. Contam como domicílio só CASA e APARTAMENTO. Ficam de fora APART-HOTEL, SALA, ESPECIAL, VAGA DE GARAGEM, LOJA e outras tipologias residenciais que não são moradia. Totais por tipologia: ${tip}.</p>
-    <p>Sem registro no IPTU: ${META.bairros_sem_iptu.map(esc).join(', ')} (aparecem hachurados).</p></div>
-  <div class="panel wide"><h3>Qualidade dos dados de origem</h3><div class="scroll"><table><thead><tr><th>Base</th><th>Linhas</th><th>Identificador único</th><th>Duplicados</th><th>Colunas com ausentes (qtd.)</th></tr></thead><tbody>${q.map(qrow).join('')}</tbody></table></div>
-    <p style="margin-top:10px">Nos listings, <code>neighbourhood_group</code> e <code>license</code> estão 100% vazios; <code>price</code> falta em parte dos anúncios e não é usado. No Censo, <code>Total_DP_2022 + Total_DC = Total_de_domicilios_2022</code> em todos os bairros. O bairro Gericinó tem população alta (unidades prisionais) e poucos domicílios.</p></div>
-  <div class="panel wide"><h3>Limitações e leitura responsável</h3><ul>
-    <li><b>Os percentuais são uma razão, não uma medida de impacto.</b> Um anúncio de unidade inteira não é necessariamente um imóvel retirado do mercado residencial: ele pode estar ocupado pelo próprio dono parte do ano, ficar pouco tempo disponível, ser anunciado em mais de uma plataforma ou estar inativo. Os indicadores comparam anúncios identificados com o estoque domiciliar e não comprovam efeito causal sobre a oferta de moradia.</li>
-    <li>O IPTU cobre o cadastro formal: em favelas e áreas de ocupação informal o número de unidades é muito menor que o do Censo, o que eleva a razão sobre o IPTU (por exemplo Vidigal, Lapa e Grumari). Use as duas razões juntas.</li>
-    <li>Bairros com poucos domicílios (Joá, Grumari, Camorim) têm percentuais instáveis; por isso os rankings percentuais filtram, por padrão, bairros com menos de 1.000 domicílios.</li>
-    <li>O Airbnb desloca a coordenada publicada em até ~150 m. Anúncios perto de divisas podem cair no bairro vizinho.</li>
-    <li>O Censo 2022 usado aqui é preliminar (Data.Rio) e foi feito quatro anos antes dos anúncios.</li></ul></div>
-  <div class="panel wide"><h3>Arquitetura e atualização</h3>
-    <p>Um pipeline em Python carrega as três bases num banco DuckDB (<code>data/airbnb_rio.duckdb</code>): tabelas <code>dim_bairro</code>, <code>censo</code>, <code>iptu_logradouro</code> e <code>listings</code> (com coluna <code>periodo</code>), índices em <code>(periodo, codbairro, room_type)</code> e <code>(cb_imovel, tipologia)</code>, e as visões <code>iptu_bairro</code>, <code>anuncios_bairro</code> e <code>agg_bairro</code>. As agregações são feitas no banco; o navegador recebe ~50 KB de indicadores por bairro, ~120 KB de geometria (TopoJSON simplificado sem lacunas entre bairros) e, depois do primeiro desenho, os pontos (~800 KB, quantizados). Cada arquivo é pedido uma vez e fica em cache, então trocar de visualização ou filtro não baixa nada de novo.</p>
-    <p>Componentes de interface adaptados de <a href="https://reactbits.dev">React Bits</a> (© David Haz; inclui FadeContent e SplitText) e <a href="https://animate-ui.com">Animate UI</a> (© Elliot Sutton; inclui Navigation Menu), licença MIT + Commons Clause. Ícones no traço do <a href="https://feathericons.com">Feather</a> (MIT).</p>
-    <p>Para incluir outro mês, salve <code>listings_AAAA-MM.csv</code> em <code>data/raw/listings/</code> e rode <code>python pipeline/build.py</code>. O mês entra como novo período, no seletor de período e nas exportações, sem alterar a análise principal de ${esc(perLabel(META.periodo_principal))}.</p></div>`;
-  UI.accordion($('met'), [0, 2, 3, 6]);
+  const T = (w, t, d) => `<span class="termo"><span role="button" tabindex="0" class="termo-b" aria-expanded="false">${w}</span><span class="termo-p" role="note"><b>${t}</b>${d}</span></span>`;
+  const SEC = [
+    ['m-fontes', 'Fontes e datas', `<p>O painel cruza quatro bases públicas. Cada uma tem a sua data e a sua unidade, e só se encontram depois de levadas ao mesmo ${T('código de bairro', 'codbairro', 'Código de 3 dígitos que o IPP dá a cada um dos 165 bairros. É a chave que liga Censo, IPTU e anúncios.')}.</p>
+      <figure class="mfig"><span class="mx" aria-hidden="true"></span><figcaption class="mfig-t">As quatro bases do painel</figcaption><div class="scroll"><table><thead><tr><th>Base</th><th>Referência</th><th>Unidade</th><th>Uso aqui</th></tr></thead><tbody>
+        <tr><td>Inside Airbnb — listings (resumo)</td><td>${esc(per)}; última avaliação registrada em ${esc((META.periodos.find(p => p.id === S.periodo) || {}).ultima_review || '')}</td><td>anúncio (id)</td><td>Contagem de anúncios por tipo e localização</td></tr>
+        <tr><td>Censo 2022/2010 — População e domicílios por bairro (Data.Rio/IPP, preliminar)</td><td>Censo IBGE 2022 (ago/2022); ocupados 2010</td><td>bairro (codbairro)</td><td>Domicílios totais, particulares, coletivos, ocupados</td></tr>
+        <tr><td>IPTU — Imóveis tributados como residencial por logradouro</td><td>Exercício 2026</td><td>logradouro × bairro × tipologia</td><td>Unidades residenciais (casa + apartamento)</td></tr>
+        <tr><td>Limite de Bairros (IPP) + Barra Olímpica (IPP, 2017)</td><td>Malha compatível com o Censo 2022</td><td>polígono</td><td>Atribuição geográfica e mapa</td></tr></tbody></table></div>
+        <div class="mfig-src">Fontes: Inside Airbnb; IBGE via Data.Rio (IPP); Secretaria Municipal de Fazenda e Planejamento (IPTU); IPP (limites de bairros).</div></figure>
+      <p>As bases têm datas distintas (2022, 2026 e ${esc(per)}). As razões combinam estoque domiciliar de 2022 ou 2026 com anúncios de ${esc(per)}.</p>`],
+    ['m-geo', 'Padronização geográfica', `<p>Todos os cruzamentos usam o <code>codbairro</code> de 3 dígitos do IPP (165 bairros, a mesma divisão do Censo). O IPTU traz o código em <code>cb_imovel</code>; o Censo, em <code>codbairro</code>.</p>
+      <p>A malha oficial disponível tinha 164 polígonos, anterior à criação da Barra Olímpica. O polígono da Barra Olímpica (IPP) foi recortado de Jacarepaguá, Camorim e Barra da Tijuca; as áreas resultantes diferem no máximo ${fDec(cg.max_dif_area_pct, 2)}% do <code>Shape_Area</code> do Censo.</p>
+      <p>Cada anúncio foi atribuído ao bairro pela coordenada, com um teste de ${T('ponto no polígono', 'Ponto no polígono', 'Teste geométrico que verifica dentro de qual limite de bairro cai a coordenada de cada anúncio.')} em ${T('SIRGAS 2000 / UTM 23S', 'Sistema de coordenadas', 'Sistema de referência oficial do Brasil, projetado em metros. Permite medir distâncias e áreas no Rio sem distorção relevante.')}, e não pelo campo <code>neighbourhood</code> do Inside Airbnb, que usa a malha antiga e nunca registra “Barra Olímpica”. ${fInt(pp0.n)} anúncios atribuídos, ${fInt(pp0.por_proximidade)} por proximidade (até 300 m) e ${fInt(pp0.fora)} fora do município. Concordância com o campo original: ${fDec(pp0.concord * 100, 1)}%. Os ${fInt(d3.sum(cg.barra_olimpica_neighbourhood_ia, r => r.n))} anúncios na Barra Olímpica vinham rotulados como ${boIA}.</p>`],
+    ['m-formulas', 'Medidas e fórmulas', `<p>Os três percentuais do painel são razões simples. A média da cidade é a ${T('razão dos totais', 'Razão dos totais', 'Soma todos os anúncios da cidade e divide pela soma de todos os domicílios. Não é a média simples dos percentuais dos bairros, que daria o mesmo peso a um bairro pequeno e a um bairro enorme.')}, e a distância de um bairro até ela é dada em ${T('pontos percentuais', 'p.p.', 'Diferença direta entre dois percentuais. De 2% para 5% são +3 p.p.')}.</p>
+      <dl class="fml">
+        <div><dt>% inteiras / IBGE</dt><dd>anúncios <i>Entire home/apt</i> ÷ <code>Total_de_domicilios_2022</code></dd></div>
+        <div><dt>% inteiras / IPTU</dt><dd>anúncios <i>Entire home/apt</i> ÷ unidades IPTU com tipologia CASA ou APARTAMENTO</dd></div>
+        <div><dt>% desocupados</dt><dd>(<code>Total_DP_2022</code> − <code>Total_DP_Ocup_2022</code>) ÷ <code>Total_DP_2022</code></dd></div>
+        <div><dt>Δ vs média (p.p.)</dt><dd>indicador do bairro − indicador do município (razão dos totais, não média simples dos bairros)</dd></div>
+      </dl>
+      <p>Variação dos ocupados = <code>Total_DP_Ocup_2022</code> ÷ <code>Total_DP_Ocup_2010</code> − 1. A média municipal do IPTU considera só os bairros com registro no cadastro.</p>
+      <figure class="mfig" id="dnFig"><span class="mx" aria-hidden="true"></span><figcaption style="display:grid;gap:6px"><span class="mfig-t">Um bairro, dois denominadores</span><span class="mfig-how"><b>Como ler:</b> o mesmo número de anúncios dividido por duas contagens de moradias. Onde há muita ocupação informal, o IPTU registra bem menos unidades que o Censo e a razão sobre o IPTU dispara. Compare Copacabana com Vidigal e Rocinha.</span></figcaption>
+        <div class="seg-row"><span>Bairro</span><div class="seg" role="group" aria-label="Escolha do bairro" id="dnSeg"></div></div>
+        <div class="dn-num" id="dnNum" aria-live="polite"></div><svg class="dn" id="dnSvg" viewBox="0 0 640 170" role="img"></svg>
+        <div class="mfig-src">Fonte: Inside Airbnb (${esc(per)}), Censo 2022 (IBGE/Data.Rio) e IPTU 2026 (SMFP). Linha tracejada: média da cidade.</div></figure>`],
+    ['m-desoc', 'Domicílios desocupados', `<p>No Censo, domicílios particulares ${T('não ocupados', 'Não ocupados', 'Domicílios particulares sem morador na data de referência do Censo. Somam os vagos e os de uso ocasional.')} somam os <b>vagos</b> e os de ${T('uso ocasional', 'Uso ocasional', 'Domicílio que serve de moradia só de vez em quando, como casa de veraneio ou de fim de semana.')} (veraneio, fim de semana etc.). A base fornecida só traz o total de particulares e o de ocupados: <b>não há coluna que separe vagos de uso ocasional</b>, por isso o indicador mostra os dois juntos. A separação exige a tabela do Censo 2022 por espécie de domicílio, que não está entre os arquivos.</p>
+      <p>Domicílios coletivos (<code>Total_DC</code>, ${fInt(d3.sum(B, b => b.dc))} na cidade) entram no total do IBGE, mas não no cálculo de desocupados.</p>
+      <p>Não existe total de domicílios de 2010 na base, então não é possível calcular a variação dos desocupados desde 2010.</p>`],
+    ['m-class', 'Classificação dos anúncios e do IPTU', `<p>${T('Unidade inteira', 'Unidade inteira', 'Anúncio em que o hóspede aluga o imóvel todo, sem dividir com o anfitrião. No Inside Airbnb, room_type “Entire home/apt”.')} = <code>room_type</code> “Entire home/apt”. Outros tipos: “Private room”, “Shared room” e “Hotel room”. Mantidos todos os anúncios do arquivo, sem filtro de disponibilidade ou avaliações.</p>
+      <p><b>IPTU</b>: todas as linhas são <code>tributacao = R</code>. Contam como domicílio só CASA e APARTAMENTO. Ficam de fora APART-HOTEL, SALA, ESPECIAL, VAGA DE GARAGEM, LOJA e outras tipologias residenciais que não são moradia. Totais por tipologia: ${tip}.</p>
+      <p>Sem registro no IPTU: ${META.bairros_sem_iptu.map(esc).join(', ')} (aparecem hachurados).</p>`],
+    ['m-qual', 'Qualidade dos dados de origem', `<figure class="mfig"><span class="mx" aria-hidden="true"></span><figcaption class="mfig-t">Linhas, chaves e ausências por base</figcaption><div class="scroll"><table><thead><tr><th>Base</th><th>Linhas</th><th>Identificador único</th><th>Duplicados</th><th>Colunas com ausentes (qtd.)</th></tr></thead><tbody>${q.map(qrow).join('')}</tbody></table></div></figure>
+      <p>Nos listings, <code>neighbourhood_group</code> e <code>license</code> estão 100% vazios; <code>price</code> falta em parte dos anúncios e não é usado. No Censo, <code>Total_DP_2022 + Total_DC = Total_de_domicilios_2022</code> em todos os bairros. O bairro Gericinó tem população alta (unidades prisionais) e poucos domicílios.</p>`],
+    ['m-lim', 'Limitações e leitura responsável', `<ul>
+      <li><b>Os percentuais são uma razão, não uma medida de impacto.</b> Um anúncio de unidade inteira não é necessariamente um imóvel retirado do mercado residencial: ele pode estar ocupado pelo próprio dono parte do ano, ficar pouco tempo disponível, ser anunciado em mais de uma plataforma ou estar inativo. Os indicadores comparam anúncios identificados com o estoque domiciliar e não comprovam efeito causal sobre a oferta de moradia.</li>
+      <li>O IPTU cobre o cadastro formal: em favelas e áreas de ocupação informal o número de unidades é muito menor que o do Censo, o que eleva a razão sobre o IPTU (por exemplo Vidigal, Lapa e Grumari). Use as duas razões juntas.</li>
+      <li>Bairros com poucos domicílios (Joá, Grumari, Camorim) têm percentuais instáveis; por isso os rankings percentuais filtram, por padrão, bairros com menos de 1.000 domicílios.</li>
+      <li>O Airbnb desloca a coordenada publicada em até ~150 m. Anúncios perto de divisas podem cair no bairro vizinho.</li>
+      <li>O Censo 2022 usado aqui é preliminar (Data.Rio) e foi feito quatro anos antes dos anúncios.</li></ul>`],
+    ['m-arq', 'Arquitetura e atualização', `<p>Um pipeline em Python carrega as três bases num banco ${T('DuckDB', 'DuckDB', 'Banco de dados analítico que roda num arquivo local, sem servidor.')} (<code>data/airbnb_rio.duckdb</code>): tabelas <code>dim_bairro</code>, <code>censo</code>, <code>iptu_logradouro</code> e <code>listings</code> (com coluna <code>periodo</code>), índices em <code>(periodo, codbairro, room_type)</code> e <code>(cb_imovel, tipologia)</code>, e as visões <code>iptu_bairro</code>, <code>anuncios_bairro</code> e <code>agg_bairro</code>. As agregações são feitas no banco; o navegador recebe ~50 KB de indicadores por bairro, ~120 KB de geometria (${T('TopoJSON', 'TopoJSON', 'Formato de mapa que guarda cada divisa compartilhada uma só vez. O arquivo fica menor e não sobram frestas entre bairros vizinhos.')} simplificado sem lacunas entre bairros) e, depois do primeiro desenho, os pontos (~800 KB, quantizados). Cada arquivo é pedido uma vez e fica em cache, então trocar de visualização ou filtro não baixa nada de novo.</p>
+      <p>Para incluir outro mês, salve <code>listings_AAAA-MM.csv</code> em <code>data/raw/listings/</code> e rode <code>python pipeline/build.py</code>. O mês entra como novo período, no seletor de período e nas exportações, sem alterar a análise principal de ${esc(perLabel(META.periodo_principal))}.</p>
+      <p>Componentes de interface adaptados de <a class="mlink" href="https://reactbits.dev">React Bits</a> (© David Haz; inclui FadeContent e SplitText) e <a class="mlink" href="https://animate-ui.com">Animate UI</a> (© Elliot Sutton; inclui Navigation Menu), licença MIT + Commons Clause. Ícones no traço do <a class="mlink" href="https://feathericons.com">Feather</a> (MIT). O formato desta seção (índice numerado, régua e glossário) segue a página de método do estudo <a class="mlink" href="https://estudoairbnb.macape.dev/metodo/">“Quem é o vilão?”</a>.</p>`]
+  ];
+  const nn = i => String(i + 1).padStart(2, '0');
+  $('metIdx').innerHTML = SEC.map(([id, t], i) => `<li><a href="#${id}"><b>${nn(i)}</b><span>${esc(t)}</span><i aria-hidden="true"></i></a></li>`).join('');
+  $('metBody').innerHTML = SEC.map(([id, t, h], i) => `<section id="${id}" aria-labelledby="${id}-t" data-t="${esc(t)}"><h3 id="${id}-t"><small>${nn(i)}</small>${esc(t)}</h3>${h}</section>`).join('');
+  renderHv(); renderRegua(); setupDn(); metSpy();
 }
+
+/* linha do tempo das bases (cabeçalho da metodologia) */
+function renderHv() {
+  const W = Math.max(280, Math.round($('hvSvg').getBoundingClientRect().width) || 520), svg = d3.select('#hvSvg').attr('viewBox', `0 0 ${W} 200`).html(''), x = d3.scaleLinear([2009.3, 2027.2], [16, W - 16]), y0 = 118, per = S.periodo.split('-'), pa = +per[0] + (+per[1] - 0.5) / 12;
+  svg.append('line').attr('class', 'ax draw').attr('x1', x.range()[0]).attr('x2', x.range()[1]).attr('y1', y0).attr('y2', y0);
+  const tk = svg.append('g').attr('class', 'tk');
+  [2010, 2014, 2018, 2022, 2026].forEach(v => { tk.append('line').attr('x1', x(v)).attr('x2', x(v)).attr('y1', y0 - 4).attr('y2', y0 + 4).attr('stroke', 'var(--line)').attr('stroke-width', 1.5); tk.append('text').attr('class', 'yr').attr('x', x(v)).attr('y', y0 + 20).attr('text-anchor', 'middle').text(v); });
+  svg.append('line').attr('class', 'span draw').attr('x1', x(2022.6)).attr('x2', x(pa)).attr('y1', y0).attr('y2', y0);
+  if (W >= 420) svg.append('text').attr('class', 'yr').attr('x', (x(2022.6) + x(2025.4)) / 2).attr('y', y0 - 8).attr('text-anchor', 'middle').text('≈ 4 anos');
+  const M = [
+    {v: 2010.6, a: 'start', ly: 40, t: 'Censo 2010', s: 'domicílios ocupados', dx: -6},
+    {v: 2022.6, a: 'end', ly: 72, t: 'Censo 2022', s: 'domicílios e população', dx: -10},
+    {v: 2026.0, a: 'end', ly: 26, t: 'IPTU', s: 'exercício 2026', dx: 4},
+    {v: pa, a: 'end', ly: 172, t: 'Inside Airbnb', s: 'anúncios de ' + perLabel(S.periodo), hot: true, dx: 7, below: true}
+  ];
+  M.forEach((m, i) => {
+    const g = svg.append('g').attr('class', 'mk' + (m.hot ? ' hot' : '')).style('transition-delay', (0.5 + i * 0.18) + 's'), cx = x(m.v), tx = cx + m.dx;
+    g.append('line').attr('x1', cx).attr('x2', cx).attr('y1', m.below ? y0 + 7 : m.ly + 18).attr('y2', m.below ? m.ly - 14 : y0 - 7).attr('stroke', 'var(--line)').attr('stroke-width', 1.2);
+    g.append('circle').attr('cx', cx).attr('cy', y0).attr('r', 6);
+    g.append('text').attr('x', tx).attr('y', m.ly).attr('text-anchor', m.a).text(m.t);
+    g.append('text').attr('class', 'sm').attr('x', tx).attr('y', m.ly + 14).attr('text-anchor', m.a).text(m.s);
+  });
+  svg.selectAll('.draw').each(function () { this.style.setProperty('--len', Math.ceil(this.getTotalLength())); });
+  $('hvCap').textContent = `Censo 2010 e 2022 (IBGE, via Data.Rio), IPTU 2026 (SMFP) e Inside Airbnb (${perLabel(S.periodo)}). As razões juntam estoque de moradias medido em 2022 ou 2026 com anúncios de ${perLabel(S.periodo)}.`;
+  const el = $('metHv');
+  if (reduced || !('IntersectionObserver' in window)) { el.classList.add('on'); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { el.classList.add('on'); io.disconnect(); } }), {threshold: 0.35});
+  io.observe(el);
+}
+
+/* régua lateral: % de unidades inteiras sobre domicílios IBGE, bairro a bairro */
+function renderRegua() {
+  const L = B.filter(b => b.dom_total >= 1000 && b.pi != null), top = d3.greatest(L, b => b.pi), med = d3.median(L, b => b.pi);
+  const W = 230, H = 470, mx = Math.ceil(top.pi / 2) * 2, y = d3.scaleLinear([0, mx], [H - 12, 12]), ax = 34;
+  const host = $('metRg');
+  host.innerHTML = `<div><span class="hv-lb">Régua do indicador</span><div class="regua-t" style="margin-top:6px">Unidades inteiras sobre domicílios, bairro a bairro</div></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Régua vertical de 0 a ${mx}% com um traço por bairro. Cidade: ${pct(REF.pi)}. Maior valor: ${esc(top.nome)}, ${pct(top.pi)}."></svg><p class="regua-n" id="rgN"></p>`;
+  const svg = d3.select(host).select('svg');
+  svg.append('line').attr('class', 'ax').attr('x1', ax).attr('x2', ax).attr('y1', y(0)).attr('y2', y(mx));
+  const tk = svg.append('g').attr('class', 'tk');
+  d3.range(0, mx + 0.001, 1).forEach(v => { const big = v % 2 === 0; tk.append('line').attr('x1', ax - (big ? 7 : 4)).attr('x2', ax).attr('y1', y(v)).attr('y2', y(v)); if (big) tk.append('text').attr('x', ax - 10).attr('y', y(v)).attr('dy', '.32em').attr('text-anchor', 'end').text(v + '%'); });
+  const note = () => $('rgN').innerHTML = `Cidade: <b>${pct(REF.pi)}</b>. Metade dos ${L.length} bairros com 1.000 domicílios ou mais fica abaixo de <b>${pct(med)}</b>; ${L.filter(b => b.pi >= 5).length} passam de 5%. Passe o mouse nos traços.`;
+  svg.append('g').selectAll('line').data(L).join('line').attr('class', 'bz').attr('x1', ax + 4).attr('x2', ax + 40).attr('y1', b => y(b.pi)).attr('y2', b => y(b.pi))
+    .on('pointerenter', function (e, b) { d3.select(this).classed('on', true).raise(); $('rgN').innerHTML = `<b>${esc(b.nome)}</b>: ${pct(b.pi)} (${fInt(b.an_inteira)} anúncios inteiros, ${fInt(b.dom_total)} domicílios).`; })
+    .on('pointerleave', function () { d3.select(this).classed('on', false); note(); })
+    .append('title').text(b => `${b.nome}: ${pct(b.pi)}`);
+  svg.append('line').attr('class', 'city').attr('x1', ax).attr('x2', ax + 56).attr('y1', y(REF.pi)).attr('y2', y(REF.pi));
+  svg.append('text').attr('class', 'rl').attr('x', ax + 64).attr('y', y(REF.pi) - 2).text('Cidade ' + pct(REF.pi));
+  svg.append('text').attr('class', 'rl').attr('x', ax + 48).attr('y', y(top.pi)).attr('dy', '.32em').text(top.nome + ' ' + pct(top.pi));
+  svg.append('text').attr('class', 'rs').attr('x', ax + 64).attr('y', y(REF.pi) + 12).text('razão dos totais');
+  note();
+}
+
+/* figura “um bairro, dois denominadores” */
+function setupDn() {
+  const NOMES = ['Copacabana', 'Centro', 'Tijuca', 'Vidigal', 'Rocinha'], L = NOMES.map(n => B.find(b => b.nome === n)).filter(Boolean);
+  if (!L.length) { $('dnFig').hidden = true; return; }
+  const seg = $('dnSeg'), was = seg.querySelector('[aria-pressed=true]')?.dataset.c || L[0].codbairro;
+  seg.innerHTML = L.map(b => `<button type="button" aria-pressed="${b.codbairro === was}" data-c="${esc(b.codbairro)}">${esc(b.nome)}</button>`).join('');
+  const W = Math.max(260, Math.round($('dnSvg').getBoundingClientRect().width) || 640), mx = Math.max(50, Math.ceil(d3.max(L, b => Math.max(b.pi || 0, b.pp || 0)) / 10) * 10), x = d3.scaleLinear([0, mx], [0, W - 24]);
+  const svg = d3.select('#dnSvg').attr('viewBox', `0 0 ${W} 170`).html(''), g0 = svg.append('g').attr('class', 'gl');
+  d3.range(0, mx + 1, 10).forEach(v => { g0.append('line').attr('x1', x(v)).attr('x2', x(v)).attr('y1', 8).attr('y2', 140); g0.append('text').attr('x', x(v)).attr('y', 160).attr('text-anchor', 'middle').text(v + '%'); });
+  const ROWS = [{k: 'pi', d: 'dom_total', t: 'sobre domicílios IBGE 2022', ref: REF.pi, c: 'var(--strong)', y: 22}, {k: 'pp', d: 'iptu_dom', t: 'sobre unidades IPTU 2026', ref: REF.pp, c: 'var(--sky)', y: 88}];
+  const R = ROWS.map(r => { const g = svg.append('g'); return {...r, lb: g.append('text').attr('class', 'lb').attr('x', 0).attr('y', r.y), bar: g.append('rect').attr('class', 'bar').attr('x', 0).attr('y', r.y + 10).attr('height', 16).attr('rx', 3).attr('fill', r.c), avg: g.append('line').attr('class', 'avg').attr('x1', x(r.ref)).attr('x2', x(r.ref)).attr('y1', r.y + 6).attr('y2', r.y + 30)}; });
+  const show = cod => {
+    const b = byCod.get(cod);
+    $('dnNum').innerHTML = `Anúncios de unidades inteiras em <b>${esc(b.nome)}</b>: <b>${fInt(b.an_inteira)}</b>`;
+    R.forEach(r => {
+      const v = b[r.k], w = v == null ? 0 : Math.max(2, x(Math.min(v, mx)));
+      r.lb.html(`<tspan class="v">${pct(v)}</tspan> ${r.t} <tspan class="ln">(${fInt(b[r.d])})</tspan>`);
+      r.bar.attr('width', w).style('width', w + 'px');
+    });
+    svg.attr('aria-label', `${b.nome}: ${pct(b.pi)} sobre domicílios do IBGE e ${pct(b.pp)} sobre unidades do IPTU.`);
+  };
+  seg.onclick = e => { const bt = e.target.closest('button'); if (!bt) return; seg.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === bt ? 'true' : 'false')); show(bt.dataset.c); };
+  show((seg.querySelector('[aria-pressed=true]') || seg.firstElementChild).dataset.c);
+}
+
+/* índice: seção atual e progresso de leitura */
+let spyRaf = 0;
+function metSpy() {
+  cancelAnimationFrame(spyRaf);
+  spyRaf = requestAnimationFrame(() => {
+    const secs = [...document.querySelectorAll('#metBody > section')], links = [...document.querySelectorAll('#metIdx a')], line = 150;
+    let cur = -1;
+    secs.forEach((s, i) => { const r = s.getBoundingClientRect(); if (r.top <= line) cur = i; const p = Math.max(0, Math.min(1, (line - r.top) / r.height)); links[i] && links[i].style.setProperty('--p', p.toFixed(3)); });
+    links.forEach((a, i) => a.setAttribute('aria-current', i === cur ? 'true' : 'false'));
+  });
+}
+let metW = 0, metT = 0;
+addEventListener('scroll', metSpy, {passive: true});
+addEventListener('resize', () => { metSpy(); clearTimeout(metT); metT = setTimeout(() => { if (!META || innerWidth === metW) return; metW = innerWidth; renderHv(); setupDn(); }, 200); });
+$('metIdx').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); const t = document.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); });
+
+/* glossário: termos sublinhados com explicação curta */
+const closeTermos = keep => document.querySelectorAll('.termo.open').forEach(t => { if (t !== keep) { t.classList.remove('open'); t.querySelector('.termo-b').setAttribute('aria-expanded', 'false'); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('.termo-b'); if (!b) { if (!e.target.closest('.termo-p')) closeTermos(null); return; }
+  const t = b.parentElement, op = !t.classList.contains('open'); closeTermos(t);
+  t.classList.toggle('open', op); b.setAttribute('aria-expanded', op); t.classList.remove('right');
+  if (op) { const r = t.querySelector('.termo-p').getBoundingClientRect(); if (r.right > innerWidth - 8) t.classList.add('right'); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTermos(null); else if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('termo-b')) { e.preventDefault(); e.target.click(); } });
 
 /* ------------------------------------------------------------ filtros */
 function renderAll() { renderKPIs(); renderMap(); renderRanks(); renderTable(); renderScatter(); if (!$('comparador').hidden) renderCmp(); }
 function setupFilters() {
   $('fPer').innerHTML = META.periodos.map(p => `<option value="${esc(p.id)}">${esc(perLabel(p.id))}</option>`).join('');
   $('fPer').value = S.periodo; $('fPer').disabled = META.periodos.length < 2;
-  $('fPer').onchange = async e => { S.periodo = e.target.value; derive(); PTS = null; px = null; renderAll(); loadPoints(); };
+  $('fPer').onchange = async e => { S.periodo = e.target.value; derive(); PTS = null; px = null; renderAll(); renderMet(); loadPoints(); };
   $('fTipo').innerHTML = TIPOS.map(([l], i) => `<button type="button" class="chip" data-t="${i}" aria-pressed="true"><svg class="ck" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.6 2.6L10 3.4"/></svg>${l}</button>`).join('');
   $('fTipo').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; const t = +c.dataset.t;
     if (S.tipos.has(t) && S.tipos.size === 1) { toast('Mantenha ao menos um tipo selecionado.'); return; }
@@ -919,8 +1117,8 @@ const NAV = UI.navMenu($('tb'), {
     .map(([k, d]) => ({t: MODES[k].label, d, go: () => { $('tabMode').querySelector(`[data-v="${k}"]`)?.click(); goSec('mapa'); }})),
   analises: () => [['rank', 'Rankings', 'Top 10 de cada indicador'], ['disp', 'Dispersão', 'Inteiras / IBGE × desocupados'], ['tab', 'Bairros vs média', 'Diferença em p.p. por bairro']]
     .map(([k, t, d]) => ({t, d, go: () => { $('tabAn').querySelector(`[data-v="${k}"]`)?.click(); goSec('analises'); }})),
-  metodologia: () => [...document.querySelectorAll('#met > *')].filter(p => p.querySelector(':scope > .acc-h')).map(p => ({t: p.querySelector(':scope > .acc-h span').textContent,
-    go: () => { if (!p.classList.contains('open')) p.querySelector(':scope > .acc-h').click(); p.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); }}))
+  metodologia: () => [...document.querySelectorAll('#metBody > section')].map(p => ({t: p.dataset.t,
+    go: () => p.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'})}))
 });
 const DG = UI.dotGrid($('hd'), $('dots'), dotCols());
 function dotCols() { return isDark() ? {base: '#1D3A5F', active: '#08E0E9'} : {base: '#D3DDEA', active: '#02B2EA'}; }
