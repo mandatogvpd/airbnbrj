@@ -946,8 +946,26 @@ function renderMet() {
   ];
   const nn = i => String(i + 1).padStart(2, '0');
   $('metIdx').innerHTML = SEC.map(([id, t], i) => `<li><a href="#${id}"><b>${nn(i)}</b><span>${esc(t)}</span><i aria-hidden="true"></i></a></li>`).join('');
-  $('metBody').innerHTML = SEC.map(([id, t, h], i) => `<section id="${id}" aria-labelledby="${id}-t" data-t="${esc(t)}"><h3 id="${id}-t"><small>${nn(i)}</small>${esc(t)}</h3>${h}</section>`).join('');
+  $('metBody').innerHTML = SEC.map(([id, t, h], i) => `<section id="${id}" aria-labelledby="${id}-t" data-t="${esc(t)}"><h3 id="${id}-t"><small>${nn(i)}</small><span class="mt">${esc(t)}</span></h3>${h}</section>`).join('');
   renderHv(); renderRegua(); setupDn(); metSpy();
+  if (!metFx) { metFx = true; metReveal(); }
+}
+
+/* entrada suave da metodologia: cada bloco aparece quando chega à tela, como nas outras seções */
+let metFx = false;
+function metReveal() {
+  const mist = {effect: 'mist', duration: 1.6, ease: 'power2.out', threshold: 0.12};
+  UI.fadeContent($('metIdx'), {...mist, stagger: 0.07});
+  UI.fadeContent($('metRg'), {...mist, duration: 1.8});
+  document.querySelectorAll('#metBody > section > *').forEach(el => {
+    if (el.tagName === 'H3') {
+      UI.fadeContent(el.querySelector('small'), {...mist, duration: 1.2});
+      UI.splitText(el.querySelector('.mt'), {splitType: 'chars', delay: 28, duration: 1.15, y: 30, at: el});
+      return;
+    }
+    UI.fadeContent(el, {...mist, stagger: el.tagName === 'UL' || el.tagName === 'DL' ? 0.09 : 0});
+  });
+  UI.scrollCheck();
 }
 
 /* linha do tempo das bases (cabeçalho da metodologia) */
@@ -1130,7 +1148,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolorDot
 UI.blurText(document.querySelector('.hd h1'));
 UI.glowBorder([...document.querySelectorAll('#kpis .kpi')]);
 UI.fadeContent($('kpis'), {effect: 'mist', duration: 1.8, stagger: 0.1, trigger: 'mount'});
-document.querySelectorAll('main > .sec').forEach(sc => UI.fadeContent(sc, {effect: 'mist', duration: 1.8, ease: 'power2.out', stagger: 0.1, threshold: 0.1}));
+document.querySelectorAll('main > .sec').forEach(sc => UI.fadeContent(sc.id === 'metodologia' ? sc.querySelector('.met-hero') : sc, {effect: 'mist', duration: 1.8, ease: 'power2.out', stagger: 0.1, threshold: 0.1}));
 document.querySelectorAll('.sec-hd').forEach(hd => {
   const h = hd.querySelector('h2'), p = hd.querySelector('p');
   if (h) UI.splitText(h, {splitType: 'chars', delay: 35, duration: 1.25, at: hd});
